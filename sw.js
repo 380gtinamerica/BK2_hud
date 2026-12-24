@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bk2-hud-v1';
+const CACHE_NAME = 'bk2-hud-v3';
 const ASSETS = [
   './',
   './index.html',
