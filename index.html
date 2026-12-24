@@ -349,16 +349,7 @@
 (() => {
   // File://-safe service worker guard
   if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
-    const swCode = `
-      const CACHE = 'bk2-hud-v1';
-      self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./']))));
-      self.addEventListener('fetch', e => {
-        if (e.request.method !== 'GET') return;
-        e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).catch(() => r)));
-      });
-    `;
-    const blob = new Blob([swCode], { type: 'application/javascript' });
-    navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
   // Shift LEDs
