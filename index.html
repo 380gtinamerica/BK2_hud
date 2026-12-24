@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#071226" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>BK2 — Genesis Coupe 380GT HUD</title>
+<link rel="manifest" id="pwa-manifest" href="data:application/manifest+json,%7B%22name%22%3A%22BK2%20Genesis%20Coupe%20380GT%20HUD%22%2C%22short_name%22%3A%22BK2%20HUD%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22landscape%22%2C%22background_color%22%3A%22%23071226%22%2C%22theme_color%22%3A%22%23071226%22%7D" />
+<style>
+  :root {
+    --bg-0: #040914;
+    --bg-1: #071226;
+    --card: rgba(10, 24, 51, 0.88);
+    --card-border: rgba(88, 152, 255, 0.24);
+    --cobalt: #2b7fff;
+    --cobalt-soft: rgba(43, 127, 255, 0.18);
+    --ice: #8ec5ff;
+    --text: #eef5ff;
+    --muted: #8ea7cc;
+    --safe: #3b82f6;
+    --eco: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --lum-overlay: rgba(4, 9, 20, 0.0);
+    --card-glow: 0 0 0 rgba(0,0,0,0);
+  }
+  body.lum-day {
+    --bg-0: #0b1e3d;
+    --bg-1: #112d5c;
+    --card: rgba(16, 42, 84, 0.92);
+    --card-border: rgba(142, 197, 255, 0.42);
+    --text: #ffffff;
+    --muted: #c8defc;
+    --lum-overlay: rgba(255, 255, 255, 0.03);
+  }
+  body.lum-night {
+    --bg-0: #02050c;
+    --bg-1: #040a17;
+    --card: rgba(6, 15, 33, 0.92);
+    --card-border: rgba(59, 130, 246, 0.16);
+    --text: #bfd4f2;
+    --muted: #627b9e;
+    --lum-overlay: rgba(0, 0, 0, 0.28);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0;
+    width: 100vw; height: 100vh;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 0%, var(--bg-1), var(--bg-0) 75%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  #lum-veil {
+    position: fixed; inset: 0; pointer-events: none; z-index: 90;
+    background: var(--lum-overlay);
+    transition: background 0.35s ease;
+  }
+  #app {
+    display: grid;
+    grid-template-rows: 46px minmax(0, 1fr);
+    width: 100vw; height: 100vh;
+    padding: 8px 10px 10px;
+    gap: 8px;
+  }
+  /* Top bar */
+  header#topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .brand-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .badge-bk2 {
+    background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+    color: #fff; font-weight: 800; font-size: 12px; letter-spacing: 0.08em;
+    padding: 3px 8px; border-radius: 6px;
+  }
+  .title-main { font-weight: 700; font-size: 14px; letter-spacing: 0.03em; white-space: nowrap; }
+  .pill {
+    font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    color: var(--muted); white-space: nowrap;
+  }
+  .pill.ok { color: #6ee7b7; border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.14); }
+  .pill.stale { color: #fcd34d; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.14); }
+  .top-actions { display: flex; align-items: center; gap: 6px; }
+  button.hud-btn {
+    background: var(--cobalt-soft); color: var(--text);
+    border: 1px solid var(--card-border); border-radius: 8px;
+    padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    min-height: 32px;
+  }
+  button.hud-btn:active { transform: scale(0.97); }
+  button.hud-btn.active { background: var(--cobalt); color: #fff; border-color: #93c5fd; }
+
+  /* 3-column grid */
+  main#grid {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr) 248px;
+    gap: 8px;
+    min-height: 0;
+  }
+  .col {
+    display: flex; flex-direction: column; gap: 8px; min-height: 0;
+  }
+  article.card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: var(--card-glow);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  article.card.rpm-eco-active {
+    border-color: rgba(16, 185, 129, 0.85);
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.16), rgba(8, 28, 36, 0.92));
+    box-shadow: 0 0 22px rgba(16, 185, 129, 0.32), inset 0 0 14px rgba(16, 185, 129, 0.18);
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .val-big { font-size: 32px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .val-unit { font-size: 12px; color: var(--muted); margin-left: 4px; font-weight: 600; }
+  .bar-track {
+    width: 100%; height: 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 6px;
+  }
+  .bar-fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: var(--safe); transition: width 0.16s linear, background 0.2s ease;
+  }
+  .shift-leds { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 8px; }
+  .shift-leds span { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.12); }
+  .shift-leds span.on-safe { background: #3b82f6; }
+  .shift-leds span.on-eco { background: #10b981; }
+  .shift-leds span.on-warn { background: #f59e0b; }
+  .shift-leds span.on-danger { background: #ef4444; }
+  .eco-badge {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.08em;
+    padding: 2px 6px; border-radius: 5px;
+    background: rgba(255,255,255,0.06); color: var(--muted);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .eco-badge.active {
+    background: rgba(16,185,129,0.22); color: #6ee7b7; border-color: rgba(16,185,129,0.7);
+  }
+  .temp-rows { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  .temp-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+  .warmup-pill {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.06em;
+    padding: 2px 6px; border-radius: 999px;
+    background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.65);
+  }
+  .hidden { display: none !important; }
+
+  /* Center map column */
+  #center-panel {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--card-border);
+    background: #061224;
+    min-height: 0;
+  }
+  #map-canvas { width: 100%; height: 100%; display: block; }
+  .map-overlay-top {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    pointer-events: none;
+  }
+  .speed-box {
+    background: rgba(5, 14, 31, 0.86);
+    border: 1px solid rgba(142, 197, 255, 0.35);
+    border-radius: 12px; padding: 8px 14px;
+    backdrop-filter: blur(6px);
+  }
+  .speed-num { font-size: 46px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: #93c5fd; }
+  .speed-num.z-warn { color: #f59e0b; }
+  .speed-num.z-danger { color: #ef4444; }
+  .speed-num.z-flash { color: #ff4d4d; animation: speedFlash 0.55s steps(2, start) infinite; }
+  @keyframes speedFlash { 50% { opacity: 0.2; } }
+  .mutcd-sign {
+    width: 66px; background: #fff; color: #0f172a; border: 3px solid #0f172a;
+    border-radius: 8px; padding: 4px 2px 6px; text-align: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    transition: opacity 0.25s ease, border-style 0.25s ease;
+  }
+  .mutcd-sign.stale { opacity: 0.45; border-style: dashed; }
+  .mutcd-hdr { font-size: 8px; font-weight: 900; letter-spacing: 0.06em; line-height: 1.1; }
+  .mutcd-val { font-size: 28px; font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .map-overlay-bottom {
+    position: absolute; bottom: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: rgba(5, 14, 31, 0.84);
+    border: 1px solid rgba(142, 197, 255, 0.24);
+    border-radius: 10px; padding: 6px 12px; font-size: 12px;
+  }
+  .media-meta { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
+  .media-track { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+
+  /* Drawer */
+  #drawer {
+    position: fixed; right: 10px; top: 62px; bottom: 10px; width: 380px; max-width: calc(100vw - 20px);
+    background: rgba(6, 16, 36, 0.96); border: 1px solid var(--card-border);
+    border-radius: 14px; padding: 12px; z-index: 80;
+    display: flex; flex-direction: column; gap: 8px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+  }
+  #log-output {
+    flex: 1; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; background: rgba(0,0,0,0.35); border-radius: 8px; padding: 8px;
+    white-space: pre-wrap; word-break: break-all; color: #cbd5e1;
+  }
+  #toast {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.95); color: #fff; border: 1px solid rgba(147, 197, 253, 0.5);
+    padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="lum-veil"></div>
+<div id="app">
+  <header id="topbar">
+    <div class="brand-group">
+      <span class="badge-bk2">BK2</span>
+      <span class="title-main">Genesis Coupe 380GT</span>
+      <span class="pill" id="pill-ble">BLE: IDLE</span>
+      <span class="pill" id="pill-gps">GPS: --</span>
+      <span class="pill" id="pill-cache">MAP: --</span>
+    </div>
+    <div class="top-actions">
+      <button class="hud-btn" id="btn-lum" title="Luminance Mode">LUM: AUTO</button>
+      <button class="hud-btn" id="btn-ble">CONNECT OBD</button>
+      <button class="hud-btn" id="btn-log">LOG</button>
+    </div>
+  </header>
+
+  <main id="grid">
+    <!-- Left Column -->
+    <section class="col" id="col-left">
+      <article class="card" id="card-throttle" style="flex:1;">
+        <div class="card-head"><span>Throttle</span><span id="thr-zone">ECO</span></div>
+        <div><span class="val-big" id="val-thr">--</span><span class="val-unit">%</span></div>
+        <div class="bar-track"><div class="bar-fill" id="bar-thr"></div></div>
+      </article>
+
+      <article class="card" id="card-coolant" style="flex:1.25;">
+        <div class="card-head"><span>Thermals</span><span id="obd-fresh">NO OBD</span></div>
+        <div class="temp-rows">
+          <div class="temp-row">
+            <span>COOLANT</span>
+            <strong><span id="val-coolant">--</span> °F</strong>
+          </div>
+          <div class="temp-row">
+            <span>OIL <span class="warmup-pill hidden" id="pill-warmup">OIL WARMUP</span></span>
+            <strong><span id="val-oil">--</span> °F</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" id="card-voltage" style="flex:0.9;">
+        <div class="card-head"><span>System</span><span>12V BUS</span></div>
+        <div><span class="val-big" id="val-volt">--.-</span><span class="val-unit">V</span></div>
+      </article>
+    </section>
+
+    <!-- Center Map Column -->
+    <section id="center-panel">
+      <canvas id="map-canvas"></canvas>
+      <div class="map-overlay-top">
+        <div class="speed-box">
+          <div class="speed-num" id="val-speed">--</div>
+          <div style="font-size:10px;color:var(--muted);font-weight:700;letter-spacing:0.08em;">MPH</div>
+        </div>
+        <div class="mutcd-sign stale" id="mutcd-sign">
+          <div class="mutcd-hdr">SPEED<br>LIMIT</div>
+          <div class="mutcd-val" id="val-limit">--</div>
+        </div>
+      </div>
+      <div class="map-overlay-bottom">
+        <div class="media-meta">
+          <span class="pill" id="pill-media">MEDIA: IDLE</span>
+          <span class="media-track" id="media-title">Waiting for media session</span>
+        </div>
+        <span id="gps-coords" style="color:var(--muted);font-variant-numeric:tabular-nums;">--</span>
+      </div>
+    </section>
+
+    <!-- Right Column: Independent sibling cards -->
+    <section class="col" id="col-right">
+      <article class="card" id="card-rpm" style="flex:1.35;">
+        <div class="card-head">
+          <span>Engine RPM</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="eco-badge" id="badge-eco">ECO</span>
+            <span id="rpm-zone-label">SAFE</span>
+          </div>
+        </div>
+        <div><span class="val-big" id="val-rpm">----</span><span class="val-unit">RPM</span></div>
+        <div class="bar-track"><div class="bar-fill" id="bar-rpm"></div></div>
+        <div class="shift-leds" id="shift-leds"></div>
+      </article>
+
+      <article class="card" id="card-load" style="flex:1;">
+        <div class="card-head"><span>Engine Load</span><span>CALC</span></div>
+        <div><span class="val-big" id="val-load">--</span><span class="val-unit">%</span></div>
+        <div class="bar-track"><div class="bar-fill" id="bar-load"></div></div>
+      </article>
+
+      <article class="card" id="card-trip" style="flex:1;">
+        <div class="card-head"><span>Link Status</span><span id="gatt-profile">AUTO</span></div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.45;" id="link-summary">
+          Ready for gwscan-nwpf or ELM327 BLE UART.
+        </div>
+      </article>
+    </section>
+  </main>
+</div>
+
+<aside id="drawer" class="hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <strong style="font-size:13px;">OBD &amp; GATT Diagnostics</strong>
+    <div style="display:flex;gap:6px;">
+      <button class="hud-btn" id="btn-probe">GATT SCAN</button>
+      <button class="hud-btn" id="btn-clear-log">CLEAR</button>
+      <button class="hud-btn" id="btn-close-log">X</button>
+    </div>
+  </div>
+  <div id="log-output"></div>
+</aside>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  // File://-safe service worker guard
+  if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+    const swCode = `
+      const CACHE = 'bk2-hud-v1';
+      self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./']))));
+      self.addEventListener('fetch', e => {
+        if (e.request.method !== 'GET') return;
+        e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).catch(() => r)));
+      });
+    `;
+    const blob = new Blob([swCode], { type: 'application/javascript' });
+    navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+  }
+
+  // Shift LEDs
+  const ledsEl = document.getElementById('shift-leds');
+  const leds = [];
+  for (let i = 0; i < 8; i++) {
+    const s = document.createElement('span');
+    ledsEl.appendChild(s);
+    leds.push(s);
+  }
+
+  const state = {
+    rpm: null, throttle: null, coolantF: null, oilF: null, voltage: null, load: null,
+    speedMph: null, speedLimitMph: null,
+    lat: null, lon: null, lastGpsAt: 0, gpsError: false,
+    lastObdAt: 0, bleDevice: null, writeChar: null, notifyChar: null,
+    lumMode: 'AUTO', // AUTO | DAY | NIGHT
+    mediaTitle: 'Waiting for media session', lastMediaAt: 0,
+    cacheStatus: 'OFFLINE',
+    tileLru: new Map(),
+    limitCache: new Map()
+  };
+
+  const logEl = document.getElementById('log-output');
+  const log = (msg) => {
+    const ts = new Date().toTimeString().slice(0, 8);
+    logEl.textContent += `[${ts}] ${msg}
+`;
+    logEl.scrollTop = logEl.scrollHeight;
+  };
+  const toastEl = document.getElementById('toast');
+  let toastTimer;
+  const showToast = (msg) => {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+  };
+
+  // Luminance AUTO / DAY (☀) / NIGHT (🌙)
+  const lumModes = ['AUTO', 'DAY', 'NIGHT'];
+  const lumBtn = document.getElementById('btn-lum');
+  function formatLumLabel(mode) {
+    if (mode === 'DAY') return '☀';
+    if (mode === 'NIGHT') return '🌙';
+    return 'AUTO';
+  }
+  function applyLuminance() {
+    document.body.classList.remove('lum-day', 'lum-night');
+    let effective = state.lumMode;
+    if (effective === 'AUTO') {
+      const hr = new Date().getHours();
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      effective = (hr >= 7 && hr < 18 && !prefersDark) ? 'DAY' : 'NIGHT';
+    }
+    if (effective === 'DAY') document.body.classList.add('lum-day');
+    if (effective === 'NIGHT') document.body.classList.add('lum-night');
+    lumBtn.textContent = `LUM: ${formatLumLabel(state.lumMode)}`;
+  }
+  lumBtn.addEventListener('click', () => {
+    const idx = (lumModes.indexOf(state.lumMode) + 1) % lumModes.length;
+    state.lumMode = lumModes[idx];
+    applyLuminance();
+    showToast(`Luminance: ${formatLumLabel(state.lumMode)}`);
+  });
+  applyLuminance();
+
+  // Drawer controls
+  const drawer = document.getElementById('drawer');
+  document.getElementById('btn-log').addEventListener('click', () => drawer.classList.toggle('hidden'));
+  document.getElementById('btn-close-log').addEventListener('click', () => drawer.classList.add('hidden'));
+  document.getElementById('btn-clear-log').addEventListener('click', () => { logEl.textContent = ''; });
+
+  // Multi-profile GATT discovery prioritizing gwscan-nwpf
+  const UART_PROFILES = [
+    { name: 'NUS', service: '6e400001-b5a3-f393-e0a9-e50e24dcca9e', rx: '6e400003-b5a3-f393-e0a9-e50e24dcca9e', tx: '6e400002-b5a3-f393-e0a9-e50e24dcca9e' },
+    { name: 'FFF0', service: '0000fff0-0000-1000-8000-00805f9b34fb', rx: '0000fff1-0000-1000-8000-00805f9b34fb', tx: '0000fff2-0000-1000-8000-00805f9b34fb' },
+    { name: 'E781', service: '0000e781-0000-1000-8000-00805f9b34fb', rx: '0000e782-0000-1000-8000-00805f9b34fb', tx: '0000e783-0000-1000-8000-00805f9b34fb' }
+  ];
+  const ALL_OPTIONAL_SERVICES = UART_PROFILES.map(p => p.service).concat([
+    '0000ffe0-0000-1000-8000-00805f9b34fb',
+    '000018f0-0000-1000-8000-00805f9b34fb'
+  ]);
+
+  let rxBuffer = '';
+  function handleNotification(ev) {
+    const bytes = new Uint8Array(ev.target.value.buffer);
+    const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join(' ');
+    const txt = new TextDecoder().decode(bytes);
+    log(`RX [${hex}] ${txt.replace(/[^\x20-\x7E]/g, '.')}`);
+    rxBuffer += txt;
+    if (rxBuffer.includes('>') || rxBuffer.includes('\r')) {
+      parseObdFrame(rxBuffer);
+      rxBuffer = '';
+    }
+  }
+
+  function parseObdFrame(raw) {
+    const clean = raw.replace(/[>\r\n\s]/g, '').toUpperCase();
+    state.lastObdAt = Date.now();
+    if (clean.includes('410C') && clean.length >= 8) {
+      const i = clean.indexOf('410C');
+      const a = parseInt(clean.slice(i + 4, i + 6), 16);
+      const b = parseInt(clean.slice(i + 6, i + 8), 16);
+      if (!Number.isNaN(a) && !Number.isNaN(b)) state.rpm = ((a * 256) + b) / 4;
+    }
+    if (clean.includes('4105') && clean.length >= 6) {
+      const i = clean.indexOf('4105');
+      const c = parseInt(clean.slice(i + 4, i + 6), 16) - 40;
+      state.coolantF = (c * 9 / 5) + 32;
+    }
+    if (clean.includes('415C') && clean.length >= 6) {
+      const i = clean.indexOf('415C');
+      const c = parseInt(clean.slice(i + 4, i + 6), 16) - 40;
+      state.oilF = (c * 9 / 5) + 32;
+    }
+    if (clean.includes('4111') && clean.length >= 6) {
+      const i = clean.indexOf('4111');
+      const a = parseInt(clean.slice(i + 4, i + 6), 16);
+      state.throttle = (a * 100) / 255;
+    }
+    if (clean.includes('4104') && clean.length >= 6) {
+      const i = clean.indexOf('4104');
+      const a = parseInt(clean.slice(i + 4, i + 6), 16);
+      state.load = (a * 100) / 255;
+    }
+  }
+
+  async function writeCmd(cmd) {
+    if (!state.writeChar) return;
+    const data = new TextEncoder().encode(cmd + '\r');
+    log(`TX ${cmd}`);
+    if (state.writeChar.properties.writeWithoutResponse) {
+      await state.writeChar.writeValueWithoutResponse(data);
+    } else {
+      await state.writeChar.writeValue(data);
+    }
+  }
+
+  async function connectBle() {
+    if (!navigator.bluetooth) {
+      showToast('Web Bluetooth unavailable');
+      log('navigator.bluetooth missing');
+      return;
+    }
+    try {
+      let device;
+      try {
+        device = await navigator.bluetooth.requestDevice({
+          filters: [
+            { namePrefix: 'gwscan' },
+            { namePrefix: 'GWSCAN' },
+            { namePrefix: 'OBD' },
+            { namePrefix: 'ELM' }
+          ],
+          optionalServices: ALL_OPTIONAL_SERVICES
+        });
+      } catch (_) {
+        device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: ALL_OPTIONAL_SERVICES
+        });
+      }
+      state.bleDevice = device;
+      device.addEventListener('gattserverdisconnected', () => {
+        document.getElementById('pill-ble').textContent = 'BLE: LOST';
+        document.getElementById('pill-ble').className = 'pill stale';
+        log('BLE disconnected');
+      });
+      const server = await device.gatt.connect();
+      const services = await server.getPrimaryServices();
+      services.sort((a, b) => {
+        const score = (u) => UART_PROFILES.findIndex(p => p.service === u.uuid);
+        const sa = score(a), sb = score(b);
+        return (sa === -1 ? 99 : sa) - (sb === -1 ? 99 : sb);
+      });
+
+      let matched = null;
+      for (const svc of services) {
+        const chars = await svc.getCharacteristics();
+        const notify = chars.find(c => c.properties.notify || c.properties.indicate);
+        const write = chars.find(c => c.properties.write || c.properties.writeWithoutResponse);
+        if (notify && write) {
+          matched = { svc, notify, write };
+          break;
+        }
+      }
+      if (!matched) {
+        log('No notify+write GATT pair found; run GATT SCAN');
+        showToast('No UART pair found');
+        return;
+      }
+      state.notifyChar = matched.notify;
+      state.writeChar = matched.write;
+      await matched.notify.startNotifications();
+      matched.notify.addEventListener('characteristicvaluechanged', handleNotification);
+      document.getElementById('gatt-profile').textContent = matched.svc.uuid.slice(4, 8).toUpperCase();
+      document.getElementById('pill-ble').textContent = `BLE: ${device.name || 'OK'}`;
+      document.getElementById('pill-ble').className = 'pill ok';
+      document.getElementById('link-summary').textContent = `Connected to ${device.name || 'BLE OBD'}`;
+      for (const cmd of ['ATZ', 'ATE0', 'ATL0', 'ATSP0']) {
+        await writeCmd(cmd);
+        await new Promise(r => setTimeout(r, 140));
+      }
+    } catch (err) {
+      log(`BLE error: ${err.message}`);
+      showToast('BLE connect cancelled/failed');
+    }
+  }
+
+  document.getElementById('btn-ble').addEventListener('click', connectBle);
+
+  document.getElementById('btn-probe').addEventListener('click', async () => {
+    if (!state.bleDevice || !state.bleDevice.gatt.connected) {
+      log('Connect BLE first to dump GATT');
+      return;
+    }
+    const svcs = await state.bleDevice.gatt.getPrimaryServices();
+    for (const s of svcs) {
+      log(`SVC ${s.uuid}`);
+      const cs = await s.getCharacteristics();
+      for (const c of cs) {
+        const p = Object.entries(c.properties).filter(([, v]) => v).map(([k]) => k).join(',');
+        log(`  CHR ${c.uuid} [${p}]`);
+      }
+    }
+  });
+
+  // Poll OBD PIDs when connected
+  const pids = ['010C', '0105', '0111', '0104', '015C'];
+  let pidIdx = 0;
+  setInterval(async () => {
+    if (state.writeChar && state.bleDevice?.gatt?.connected) {
+      await writeCmd(pids[pidIdx % pids.length]);
+      pidIdx++;
+    }
+  }, 450);
+
+  // Geolocation + LRU speed limit cache
+  const mapCanvas = document.getElementById('map-canvas');
+  const mctx = mapCanvas.getContext('2d');
+  function resizeMap() {
+    const r = mapCanvas.parentElement.getBoundingClientRect();
+    mapCanvas.width = Math.max(1, Math.floor(r.width * devicePixelRatio));
+    mapCanvas.height = Math.max(1, Math.floor(r.height * devicePixelRatio));
+  }
+  window.addEventListener('resize', resizeMap);
+  resizeMap();
+
+  async function fetchSpeedLimit(lat, lon) {
+    const key = `${lat.toFixed(3)},${lon.toFixed(3)}`;
+    if (state.limitCache.has(key)) {
+      state.speedLimitMph = state.limitCache.get(key);
+      state.cacheStatus = 'CACHED';
+      return;
+    }
+    try {
+      const q = `[out:json][timeout:4];way(around:35,${lat},${lon})[maxspeed];out tags 1;`;
+      const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: q });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      const raw = json.elements?.[0]?.tags?.maxspeed || '';
+      const num = parseInt(raw, 10);
+      if (!Number.isNaN(num)) {
+        const mph = raw.toLowerCase().includes('kph') ? Math.round(num * 0.621371) : num;
+        state.speedLimitMph = mph;
+        state.limitCache.set(key, mph);
+        if (state.limitCache.size > 60) state.limitCache.delete(state.limitCache.keys().next().value);
+        state.cacheStatus = 'LIVE';
+      }
+    } catch (_) {
+      state.cacheStatus = state.speedLimitMph != null ? 'CACHED' : 'OFFLINE';
+    }
+  }
+
+  if ('geolocation' in navigator) {
+    navigator.geolocation.watchPosition(pos => {
+      state.lat = pos.coords.latitude;
+      state.lon = pos.coords.longitude;
+      state.lastGpsAt = Date.now();
+      state.gpsError = false;
+      if (pos.coords.speed != null && !Number.isNaN(pos.coords.speed)) {
+        state.speedMph = Math.round(pos.coords.speed * 2.23694);
+      }
+      fetchSpeedLimit(state.lat, state.lon);
+    }, () => {
+      state.gpsError = true;
+    }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 8000 });
+  }
+
+  // Media Session metadata staleness guard
+  if ('mediaSession' in navigator) {
+    setInterval(() => {
+      const meta = navigator.mediaSession.metadata;
+      if (meta && (meta.title || meta.artist)) {
+        state.mediaTitle = [meta.artist, meta.title].filter(Boolean).join(' — ');
+        state.lastMediaAt = Date.now();
+      }
+    }, 1000);
+  }
+
+  function isRpmEco(rpm) {
+    return typeof rpm === 'number' && rpm >= 2100 && rpm <= 2600;
+  }
+
+  function renderTelemetry() {
+    const now = Date.now();
+    const obdFresh = state.lastObdAt && (now - state.lastObdAt < 3500);
+    document.getElementById('obd-fresh').textContent = obdFresh ? 'LIVE' : 'NO OBD';
+
+    // RPM
+    const rpmCard = document.getElementById('card-rpm');
+    const ecoBadge = document.getElementById('badge-eco');
+    const rpmZoneEl = document.getElementById('rpm-zone-label');
+    const rpmValEl = document.getElementById('val-rpm');
+    const rpmBarEl = document.getElementById('bar-rpm');
+    const ecoActive = isRpmEco(state.rpm);
+
+    rpmCard.classList.toggle('rpm-eco-active', ecoActive);
+    ecoBadge.classList.toggle('active', ecoActive);
+
+    if (typeof state.rpm === 'number') {
+      rpmValEl.textContent = Math.round(state.rpm);
+      const pct = Math.max(0, Math.min(100, (state.rpm / 7000) * 100));
+      rpmBarEl.style.width = `${pct}%`;
+      let zone = 'SAFE', color = 'var(--safe)', ledCls = 'on-safe';
+      if (state.rpm >= 5000) { zone = 'REDLINE'; color = 'var(--danger)'; ledCls = 'on-danger'; }
+      else if (state.rpm >= 4000) { zone = 'WARNING'; color = 'var(--warn)'; ledCls = 'on-warn'; }
+      else if (ecoActive) { color = 'var(--eco)'; ledCls = 'on-eco'; }
+      rpmZoneEl.textContent = zone;
+      rpmBarEl.style.background = color;
+      const lit = Math.round((pct / 100) * leds.length);
+      leds.forEach((s, i) => {
+        s.className = i < lit ? ledCls : '';
+      });
+    } else {
+      rpmValEl.textContent = '----';
+      rpmBarEl.style.width = '0%';
+      rpmZoneEl.textContent = 'SAFE';
+      leds.forEach(s => s.className = '');
+    }
+
+    // Throttle
+    const thrVal = document.getElementById('val-thr');
+    const thrBar = document.getElementById('bar-thr');
+    const thrZone = document.getElementById('thr-zone');
+    if (typeof state.throttle === 'number') {
+      const t = Math.round(state.throttle);
+      thrVal.textContent = t;
+      thrBar.style.width = `${Math.min(100, t)}%`;
+      if (t >= 80) { thrZone.textContent = 'WOT'; thrBar.style.background = 'var(--danger)'; }
+      else if (t >= 45) { thrZone.textContent = 'LOAD'; thrBar.style.background = 'var(--warn)'; }
+      else { thrZone.textContent = 'ECO'; thrBar.style.background = 'var(--eco)'; }
+    } else {
+      thrVal.textContent = '--';
+      thrBar.style.width = '0%';
+    }
+
+    // Thermals + Oil Warmup pill (< 175°F)
+    document.getElementById('val-coolant').textContent = typeof state.coolantF === 'number' ? Math.round(state.coolantF) : '--';
+    const warmupEl = document.getElementById('pill-warmup');
+    if (typeof state.oilF === 'number') {
+      document.getElementById('val-oil').textContent = Math.round(state.oilF);
+      warmupEl.classList.toggle('hidden', state.oilF >= 175);
+    } else {
+      document.getElementById('val-oil').textContent = '--';
+      warmupEl.classList.add('hidden');
+    }
+
+    // Load & Voltage
+    const loadVal = document.getElementById('val-load');
+    const loadBar = document.getElementById('bar-load');
+    if (typeof state.load === 'number') {
+      loadVal.textContent = Math.round(state.load);
+      loadBar.style.width = `${Math.min(100, state.load)}%`;
+    } else {
+      loadVal.textContent = '--';
+      loadBar.style.width = '0%';
+    }
+    document.getElementById('val-volt').textContent = typeof state.voltage === 'number' ? state.voltage.toFixed(1) : '--.-';
+
+    // GPS staleness dim-out
+    const gpsStale = state.gpsError || !state.lastGpsAt || (now - state.lastGpsAt > 12000);
+    const gpsPill = document.getElementById('pill-gps');
+    const mutcd = document.getElementById('mutcd-sign');
+    gpsPill.textContent = gpsStale ? 'GPS: STALE' : 'GPS: LOCK';
+    gpsPill.className = gpsStale ? 'pill stale' : 'pill ok';
+    mutcd.classList.toggle('stale', gpsStale);
+    document.getElementById('val-limit').textContent = state.speedLimitMph != null ? state.speedLimitMph : '--';
+    document.getElementById('gps-coords').textContent =
+      (state.lat != null && state.lon != null) ? `${state.lat.toFixed(4)}, ${state.lon.toFixed(4)}` : '--';
+
+    // Speed vs Limit coloration
+    const spdEl = document.getElementById('val-speed');
+    spdEl.classList.remove('z-warn', 'z-danger', 'z-flash');
+    if (typeof state.speedMph === 'number') {
+      spdEl.textContent = state.speedMph;
+      if (typeof state.speedLimitMph === 'number') {
+        const over = state.speedMph - state.speedLimitMph;
+        if (over >= 10) spdEl.classList.add('z-flash');
+        else if (over >= 6) spdEl.classList.add('z-danger');
+        else if (over >= 3) spdEl.classList.add('z-warn');
+      }
+    } else {
+      spdEl.textContent = '--';
+    }
+
+    // Cache pill
+    const cachePill = document.getElementById('pill-cache');
+    cachePill.textContent = `MAP: ${state.cacheStatus}`;
+    cachePill.className = state.cacheStatus === 'LIVE' ? 'pill ok' : (state.cacheStatus === 'CACHED' ? 'pill stale' : 'pill');
+
+    // Media staleness
+    const mediaFresh = state.lastMediaAt && (now - state.lastMediaAt < 12000);
+    const mediaPill = document.getElementById('pill-media');
+    mediaPill.textContent = mediaFresh ? 'MEDIA: LIVE' : 'MEDIA: STALE';
+    mediaPill.className = mediaFresh ? 'pill ok' : 'pill stale';
+    document.getElementById('media-title').textContent = mediaFresh ? state.mediaTitle : 'Media session idle / stale';
+
+    // KDM radar / grid map backdrop
+    const w = mapCanvas.width, h = mapCanvas.height;
+    mctx.clearRect(0, 0, w, h);
+    mctx.fillStyle = '#07142b';
+    mctx.fillRect(0, 0, w, h);
+    mctx.strokeStyle = 'rgba(59, 130, 246, 0.16)';
+    mctx.lineWidth = 1;
+    const step = 44 * devicePixelRatio;
+    for (let x = 0; x < w; x += step) { mctx.beginPath(); mctx.moveTo(x, 0); mctx.lineTo(x, h); mctx.stroke(); }
+    for (let y = 0; y < h; y += step) { mctx.beginPath(); mctx.moveTo(0, y); mctx.lineTo(w, y); mctx.stroke(); }
+    const cx = w / 2, cy = h / 2;
+    mctx.strokeStyle = 'rgba(142, 197, 255, 0.25)';
+    mctx.beginPath(); mctx.arc(cx, cy, Math.min(w, h) * 0.28, 0, Math.PI * 2); mctx.stroke();
+    mctx.fillStyle = gpsStale ? '#f59e0b' : '#38bdf8';
+    mctx.beginPath(); mctx.arc(cx, cy, 7 * devicePixelRatio, 0, Math.PI * 2); mctx.fill();
+  }
+
+  setInterval(renderTelemetry, 180);
+  renderTelemetry();
+})();
+</script>
+</body>
+</html>
