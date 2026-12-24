@@ -3,1590 +3,1648 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#071226" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#070b12" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>BK2 — Genesis Coupe 380GT HUD</title>
 <link rel="manifest" href="./manifest.json" />
+<title>BK2 HUD — Genesis Coupe 380GT</title>
 <style>
+  /* =========================================================================
+     OEM+ COBALT DESIGN TOKENS & BASE LAYOUT
+     ========================================================================= */
   :root {
-    --bg-0: #040914;
-    --bg-1: #071226;
-    --card: rgba(10, 24, 51, 0.88);
-    --card-border: rgba(88, 152, 255, 0.24);
-    --cobalt: #2b7fff;
-    --cobalt-soft: rgba(43, 127, 255, 0.18);
-    --ice: #8ec5ff;
-    --text: #eef5ff;
-    --muted: #8ea7cc;
-    --safe: #3b82f6;
-    --eco: #10b981;
-    --warn: #f59e0b;
-    --danger: #ef4444;
-    --lum-overlay: rgba(4, 9, 20, 0.0);
-    --card-glow: 0 0 0 rgba(0,0,0,0);
+    --bg: #070b12;
+    --panel: #0d1422;
+    --panel-2: #111b2e;
+    --border: rgba(88, 152, 255, 0.22);
+    --border-strong: rgba(96, 168, 255, 0.55);
+    --text: #eef4ff;
+    --muted: #8fa5c7;
+    --cobalt: #3b82f6;
+    --ice: #7dd3fc;
+    --amber: #f59e0b;
+    --ok: #22c55e;
+    --warn: #eab308;
+    --err: #ef4444;
+    --yt-red: #ef4444;
+    --sp-green: #22c55e;
+    --radius: 14px;
+    --font-ui: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
-  body.lum-day {
-    --bg-0: #0b1e3d;
-    --bg-1: #112d5c;
-    --card: rgba(16, 42, 84, 0.92);
-    --card-border: rgba(142, 197, 255, 0.42);
-    --text: #ffffff;
-    --muted: #c8defc;
-    --lum-overlay: rgba(255, 255, 255, 0.03);
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
   }
-  body.lum-night {
-    --bg-0: #02050c;
-    --bg-1: #040a17;
-    --card: rgba(6, 15, 33, 0.92);
-    --card-border: rgba(59, 130, 246, 0.16);
-    --text: #bfd4f2;
-    --muted: #627b9e;
-    --lum-overlay: rgba(0, 0, 0, 0.28);
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
   html, body {
-    margin: 0; padding: 0;
-    width: 100vw; height: 100vh;
-    overflow: hidden;
-    background: radial-gradient(circle at 50% 0%, var(--bg-1), var(--bg-0) 75%);
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
     color: var(--text);
-    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-ui);
+    overflow: hidden;
   }
-  #lum-veil {
-    position: fixed; inset: 0; pointer-events: none; z-index: 90;
-    background: var(--lum-overlay);
-    transition: background 0.35s ease;
-  }
-  #app {
-    display: grid;
-    grid-template-rows: 46px minmax(0, 1fr);
-    width: 100vw; height: 100vh;
-    padding: 8px 10px 10px;
-    gap: 8px;
-  }
-  /* Top bar */
-  header#topbar {
-    display: flex; align-items: center; justify-content: space-between;
-    background: var(--card);
-    border: 1px solid var(--card-border);
-    border-radius: 12px;
+
+  /* =========================================================================
+     TOP HEADER BAR
+     ========================================================================= */
+  #topbar {
+    height: 46px;
     padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: linear-gradient(180deg, rgba(16, 26, 46, 0.96), rgba(9, 14, 24, 0.96));
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
     gap: 8px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    font-size: 13px;
+    white-space: nowrap;
   }
-  .brand-group { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
-  .badge-bk2 {
-    background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
-    color: #fff; font-weight: 800; font-size: 12px; letter-spacing: 0.08em;
-    padding: 3px 8px; border-radius: 6px; flex-shrink: 0;
+
+  .brand-badge {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(59, 130, 246, 0.18);
+    border: 1px solid var(--border-strong);
+    color: var(--ice);
+    font-family: var(--font-mono);
+    font-size: 11px;
   }
-  .title-main { font-weight: 700; font-size: 14px; letter-spacing: 0.03em; white-space: nowrap; }
+
+  .top-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
   .pill {
-    font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
-    color: var(--muted); white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
   }
-  .pill.ok { color: #6ee7b7; border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.14); }
-  .pill.stale { color: #fcd34d; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.14); }
-  .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-  button.hud-btn {
-    background: var(--cobalt-soft); color: var(--text);
-    border: 1px solid var(--card-border); border-radius: 8px;
-    padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
-    min-height: 32px;
-  }
-  button.hud-btn:active { transform: scale(0.97); }
-  button.hud-btn.active { background: var(--cobalt); color: #fff; border-color: #93c5fd; }
 
-  /* 3-column grid */
-  main#grid {
+  .pill:active { transform: scale(0.97); }
+  .pill.active { border-color: var(--cobalt); background: rgba(59, 130, 246, 0.2); }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .dot.warn { background: var(--warn); }
+  .dot.err { background: var(--err); }
+
+  /* =========================================================================
+     3-COLUMN HUD GRID
+     ========================================================================= */
+  #hud {
+    height: calc(100% - 46px);
     display: grid;
-    grid-template-columns: 236px minmax(0, 1fr) 236px;
-    gap: 8px;
-    min-height: 0;
+    grid-template-columns: 255px 1fr 245px;
+    gap: 10px;
+    padding: 10px;
   }
-  @media (max-width: 900px) {
-    main#grid { grid-template-columns: 196px minmax(0, 1fr) 196px; }
-    .title-main { display: none; }
-  }
-  .col { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
-  article.card {
-    background: var(--card);
-    border: 1px solid var(--card-border);
-    border-radius: 14px;
-    padding: 10px 12px;
-    display: flex; flex-direction: column; justify-content: space-between;
-    box-shadow: var(--card-glow);
-    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
-    position: relative;
-    overflow: hidden;
-  }
-  article.card.rpm-eco-active {
-    border-color: rgba(16, 185, 129, 0.85);
-    background: linear-gradient(180deg, rgba(16, 185, 129, 0.16), rgba(8, 28, 36, 0.92));
-    box-shadow: 0 0 22px rgba(16, 185, 129, 0.32), inset 0 0 14px rgba(16, 185, 129, 0.18);
-  }
-  .card-head {
-    display: flex; align-items: center; justify-content: space-between;
-    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-    color: var(--muted);
-  }
-  .val-big { font-size: 30px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
-  .val-unit { font-size: 12px; color: var(--muted); margin-left: 4px; font-weight: 600; }
-  .bar-track {
-    width: 100%; height: 10px; border-radius: 999px;
-    background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 6px;
-  }
-  .bar-fill {
-    height: 100%; width: 0%; border-radius: 999px;
-    background: var(--safe); transition: width 0.16s linear, background 0.2s ease;
-  }
-  .shift-leds { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 8px; }
-  .shift-leds span { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.12); }
-  .shift-leds span.on-safe { background: #3b82f6; }
-  .shift-leds span.on-eco { background: #10b981; }
-  .shift-leds span.on-warn { background: #f59e0b; }
-  .shift-leds span.on-danger { background: #ef4444; }
-  .eco-badge {
-    font-size: 10px; font-weight: 800; letter-spacing: 0.08em;
-    padding: 2px 6px; border-radius: 5px;
-    background: rgba(255,255,255,0.06); color: var(--muted);
-    border: 1px solid rgba(255,255,255,0.1);
-  }
-  .eco-badge.active {
-    background: rgba(16,185,129,0.22); color: #6ee7b7; border-color: rgba(16,185,129,0.7);
-  }
-  .temp-rows, .trip-rows { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
-  .temp-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
-  .trip-row {
-    display: flex; align-items: center; justify-content: space-between;
-    font-size: 12px; font-variant-numeric: tabular-nums;
-  }
-  .trip-row span { color: var(--muted); font-weight: 600; }
-  .trip-row strong { color: var(--text); font-weight: 800; }
-  .warmup-pill {
-    font-size: 10px; font-weight: 800; letter-spacing: 0.06em;
-    padding: 2px 6px; border-radius: 999px;
-    background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.65);
-  }
-  .media-track {
-    font-size: 15px; font-weight: 700; line-height: 1.3;
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
-    overflow: hidden; margin-top: 6px;
-  }
-  .hidden { display: none !important; }
 
-  /* Center map column */
-  #center-panel {
-    position: relative;
-    border-radius: 14px;
-    overflow: hidden;
-    border: 1px solid var(--card-border);
-    background: #061224;
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     min-height: 0;
-    touch-action: none;
+  }
+
+  .card {
+    background: linear-gradient(180deg, rgba(16, 25, 43, 0.92), rgba(10, 16, 29, 0.95));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  .card-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  /* =========================================================================
+     MEDIA CARD (UPPER LEFT, FLEX 1.45, YT RED / SPOTIFY GREEN)
+     ========================================================================= */
+  #media-card {
+    flex: 1.45;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  #media-card.mode-youtube {
+    border-color: rgba(239, 68, 68, 0.72);
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  #media-card.mode-spotify {
+    border-color: rgba(34, 197, 94, 0.72);
+    box-shadow: 0 0 18px rgba(34, 197, 94, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  .source-btns {
+    display: flex;
+    gap: 5px;
+  }
+
+  .src-btn {
+    border-radius: 7px;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+  }
+
+  .src-btn.yt.active {
+    border-color: var(--yt-red);
+    background: rgba(239, 68, 68, 0.22);
+    color: #fecaca;
+  }
+
+  .src-btn.sp.active {
+    border-color: var(--sp-green);
+    background: rgba(34, 197, 94, 0.22);
+    color: #bbf7d0;
+  }
+
+  .track-box {
+    margin: 8px 0;
+  }
+
+  .track-title {
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .track-artist {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .media-controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+
+  .media-btn {
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
     cursor: pointer;
   }
-  #map-canvas { width: 100%; height: 100%; display: block; }
-  .map-overlay-top {
-    position: absolute; top: 10px; left: 10px; right: 10px;
-    display: flex; justify-content: space-between; align-items: flex-start;
-    pointer-events: none; z-index: 10;
-  }
-  .speed-box {
-    background: rgba(5, 14, 31, 0.86);
-    border: 1px solid rgba(142, 197, 255, 0.35);
-    border-radius: 12px; padding: 8px 14px;
-    backdrop-filter: blur(6px);
-  }
-  .speed-num { font-size: 44px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: #93c5fd; }
-  .speed-num.z-warn { color: #f59e0b; }
-  .speed-num.z-danger { color: #ef4444; }
-  .speed-num.z-flash { color: #ff4d4d; animation: speedFlash 0.55s steps(2, start) infinite; }
-  @keyframes speedFlash { 50% { opacity: 0.2; } }
-  .mutcd-sign {
-    width: 66px; background: #fff; color: #0f172a; border: 3px solid #0f172a;
-    border-radius: 8px; padding: 4px 2px 6px; text-align: center;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
-    transition: opacity 0.25s ease, border-style 0.25s ease;
-  }
-  .mutcd-sign.stale { opacity: 0.45; border-style: dashed; }
-  .mutcd-hdr { font-size: 8px; font-weight: 900; letter-spacing: 0.06em; line-height: 1.1; }
-  .mutcd-val { font-size: 28px; font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; }
 
-  /* Live Turn-by-Turn Banner */
-  #nav-banner {
-    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-    z-index: 12; display: flex; align-items: center; gap: 10px;
-    background: rgba(5, 14, 31, 0.92);
-    border: 1px solid rgba(142, 197, 255, 0.45);
-    border-radius: 12px; padding: 7px 12px;
-    min-width: 210px; max-width: calc(100% - 210px);
-    backdrop-filter: blur(8px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    pointer-events: none;
-  }
-  .nav-arrow-wrap {
-    width: 34px; height: 34px; border-radius: 8px;
-    background: rgba(43, 127, 255, 0.24);
-    border: 1px solid rgba(142, 197, 255, 0.45);
-    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  }
-  .nav-arrow-wrap svg {
-    width: 22px; height: 22px; stroke: #eef5ff; fill: none;
-    stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
-  }
-  .nav-copy { display: flex; flex-direction: column; min-width: 0; }
-  .nav-dist { font-size: 16px; font-weight: 900; line-height: 1.05; color: var(--ice); font-variant-numeric: tabular-nums; }
-  .nav-road { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .nav-eta { font-size: 10px; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .media-btn:active { transform: scale(0.96); }
 
-  /* Zoom controls */
-  .map-controls {
-    position: absolute; right: 10px; bottom: 46px; z-index: 12;
-    display: flex; flex-direction: column; gap: 5px;
-  }
-  button.map-btn {
-    width: 38px; height: 38px; border-radius: 10px;
-    background: rgba(5, 14, 31, 0.88);
-    border: 1px solid rgba(142, 197, 255, 0.35);
-    color: var(--text); font-size: 13px; font-weight: 800; cursor: pointer;
-    backdrop-filter: blur(6px);
-  }
-  button.map-btn.active { background: var(--cobalt); color: #fff; border-color: #93c5fd; }
-
-  .map-overlay-bottom {
-    position: absolute; bottom: 10px; left: 10px; right: 10px;
-    display: flex; justify-content: flex-end; align-items: center;
-    pointer-events: none; z-index: 10;
-  }
-  .gps-chip {
-    background: rgba(5, 14, 31, 0.84);
-    border: 1px solid rgba(142, 197, 255, 0.24);
-    border-radius: 10px; padding: 5px 10px; font-size: 12px;
-    color: var(--muted); font-variant-numeric: tabular-nums;
+  /* =========================================================================
+     TELEMETRY CARDS (LEFT LOWER + RIGHT COLUMN)
+     ========================================================================= */
+  .metric-val {
+    font-family: var(--font-mono);
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.05;
+    color: var(--text);
   }
 
-  /* Separate Navigation & Amenities Pop-up Menu */
-  #nav-modal {
-    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    width: min(560px, calc(100vw - 24px));
-    max-height: calc(100vh - 72px);
-    background: rgba(6, 16, 36, 0.97);
-    border: 1px solid rgba(142, 197, 255, 0.45);
-    border-radius: 16px; padding: 14px; z-index: 95;
-    display: flex; flex-direction: column; gap: 10px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
-    backdrop-filter: blur(12px);
+  .metric-val.speed {
+    font-size: 46px;
+    color: var(--ice);
   }
-  .nav-search-row { display: flex; gap: 6px; }
-  #nav-query {
-    flex: 1; min-height: 38px; border-radius: 9px;
-    border: 1px solid var(--card-border);
+
+  .metric-unit {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    margin-left: 4px;
+  }
+
+  .metric-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-family: var(--font-mono);
+  }
+
+  .bar {
+    height: 6px;
+    border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
-    color: var(--text); padding: 0 10px; font-size: 13px; user-select: text;
+    overflow: hidden;
+    margin-top: 6px;
   }
-  .nav-presets, .poi-filters { display: flex; flex-wrap: wrap; gap: 6px; }
-  .nav-results, .poi-list { display: flex; flex-direction: column; gap: 5px; max-height: 150px; overflow-y: auto; }
-  .nav-item {
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    padding: 8px 10px; border-radius: 9px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(142, 197, 255, 0.16);
-    font-size: 12px; cursor: pointer;
-  }
-  .nav-item:active { transform: scale(0.99); }
 
-  /* Drawer */
+  .bar > i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cobalt), var(--ice));
+    transition: width 0.15s linear;
+  }
+
+  .dual-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .dual-val {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  /* =========================================================================
+     CENTER MAP PANEL + TURN BANNER + AMENITY POP-UPS + CONTROLS
+     ========================================================================= */
+  #center-panel {
+    position: relative;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: #060a11;
+    touch-action: none;
+  }
+
+  #map-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  #turn-banner {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 240px;
+    max-width: 82%;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: rgba(9, 15, 28, 0.92);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .turn-arrow {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ice);
+    font-family: var(--font-mono);
+    line-height: 1;
+  }
+
+  .turn-dist {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .turn-street {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 260px;
+  }
+
+  #amenity-popup {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    max-width: 280px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    background: rgba(11, 18, 33, 0.94);
+    border: 1px solid rgba(245, 158, 11, 0.55);
+    font-size: 11px;
+    z-index: 6;
+    display: none;
+  }
+
+  #amenity-popup.show { display: block; }
+
+  .map-controls {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 6;
+  }
+
+  .map-btn {
+    height: 34px;
+    min-width: 48px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: rgba(12, 20, 36, 0.92);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .map-btn.primary {
+    border-color: var(--cobalt);
+    background: rgba(59, 130, 246, 0.28);
+    color: var(--ice);
+  }
+
+  .map-status {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    padding: 4px 8px;
+    border-radius: 7px;
+    background: rgba(8, 13, 24, 0.82);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  /* =========================================================================
+     NAV / AMENITIES MODAL
+     ========================================================================= */
+  #nav-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 7, 13, 0.78);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 30;
+  }
+
+  #nav-modal.open { display: flex; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 540px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .row { display: flex; gap: 8px; align-items: center; }
+
+  input[type="text"] {
+    flex: 1;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    padding: 0 12px;
+    font-size: 13px;
+    user-select: text;
+  }
+
+  .btn {
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn.cobalt {
+    background: var(--cobalt);
+    border-color: var(--ice);
+    color: #fff;
+  }
+
+  .preset-grid, .amenity-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 7px;
+  }
+
+  .chip {
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 11px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  /* =========================================================================
+     SLIDE-OUT LOG DRAWER (#drawer)
+     ========================================================================= */
   #drawer {
-    position: fixed; right: 10px; top: 62px; bottom: 10px; width: 380px; max-width: calc(100vw - 20px);
-    background: rgba(6, 16, 36, 0.96); border: 1px solid var(--card-border);
-    border-radius: 14px; padding: 12px; z-index: 80;
-    display: flex; flex-direction: column; gap: 8px;
-    box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+    position: fixed;
+    top: 46px;
+    right: 0;
+    width: min(390px, 92vw);
+    height: calc(100% - 46px);
+    background: #090f1b;
+    border-left: 1px solid var(--border-strong);
+    transform: translateX(100%);
+    transition: transform 0.22s ease;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    gap: 8px;
   }
+
+  #drawer.open { transform: translateX(0); }
+
   #log-output {
-    flex: 1; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px; background: rgba(0,0,0,0.35); border-radius: 8px; padding: 8px;
-    white-space: pre-wrap; word-break: break-all; color: #cbd5e1;
+    flex: 1;
+    overflow-y: auto;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.45;
+    background: #05080f;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    white-space: pre-wrap;
+    user-select: text;
   }
-  #toast {
-    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.95); color: #fff; border: 1px solid rgba(147, 197, 253, 0.5);
-    padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
-    z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+
+  @media (max-width: 900px) {
+    #hud {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 320px auto;
+      overflow-y: auto;
+      height: auto;
+      min-height: calc(100% - 46px);
+    }
+    html, body { overflow: auto; }
   }
-  #toast.show { opacity: 1; }
+
+  /* Keep 3-column OEM+ layout in landscape on phones & tablets (e.g., Tab A9) */
+  @media (orientation: landscape) and (min-width: 600px) {
+    html, body {
+      overflow: hidden;
+    }
+    #hud {
+      height: calc(100% - 46px);
+      grid-template-columns: clamp(190px, 24vw, 255px) 1fr clamp(185px, 23vw, 245px);
+      grid-template-rows: 1fr;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .col {
+      min-width: 0;
+      overflow: hidden;
+    }
+    .card {
+      padding: 8px 10px;
+    }
+    .metric-val {
+      font-size: clamp(22px, 3vw, 30px);
+    }
+    .metric-val.speed {
+      font-size: clamp(32px, 4.5vw, 46px);
+    }
+  }
 </style>
 </head>
 <body>
-<div id="lum-veil"></div>
-<div id="app">
+  <!-- TOP BAR -->
   <header id="topbar">
-    <div class="brand-group">
-      <span class="badge-bk2">BK2</span>
-      <span class="title-main">Genesis Coupe 380GT</span>
-      <span class="pill" id="pill-ble">BLE: IDLE</span>
-      <span class="pill" id="pill-gps">GPS: --</span>
-      <span class="pill" id="pill-cache">MAP: --</span>
+    <div class="brand">
+      <span class="brand-badge">BK2 380GT</span>
+      <span>OEM+ HUD</span>
     </div>
-    <div class="top-actions">
-      <button class="hud-btn" id="btn-demo" title="0-70 MPH Freeway Merge Demo">DEMO</button>
-      <button class="hud-btn" id="btn-lum" title="Luminance Mode">LUM: AUTO</button>
-      <button class="hud-btn" id="btn-ble">CONNECT OBD</button>
-      <button class="hud-btn" id="btn-log">LOG</button>
+    <div class="top-pills">
+      <button class="pill" id="btn-ble" type="button">
+        <span class="dot" id="ble-dot"></span>
+        <span id="ble-label">OBD BLE</span>
+      </button>
+      <button class="pill" id="btn-gps" type="button">
+        <span class="dot" id="gps-dot"></span>
+        <span id="gps-label">GPS</span>
+      </button>
+      <button class="pill active" id="btn-top-nav" type="button">NAV</button>
+      <button class="pill" id="btn-log" type="button">LOG</button>
     </div>
   </header>
 
-  <main id="grid">
-    <!-- Left Column -->
-    <section class="col" id="col-left">
-      <article class="card" id="card-media" style="flex:1.45;">
-        <div class="card-head"><span>Media</span><span id="pill-media">IDLE</span></div>
-        <div class="media-track" id="media-title">Waiting for media session</div>
-      </article>
-
-      <article class="card" id="card-coolant" style="flex:1.15;">
-        <div class="card-head"><span>Thermals</span><span id="obd-fresh">NO OBD</span></div>
-        <div class="temp-rows">
-          <div class="temp-row">
-            <span>COOLANT</span>
-            <strong><span id="val-coolant">--</span> °F</strong>
-          </div>
-          <div class="temp-row">
-            <span>OIL <span class="warmup-pill hidden" id="pill-warmup">OIL WARMUP</span></span>
-            <strong><span id="val-oil">--</span> °F</strong>
+  <!-- 3-COLUMN HUD -->
+  <main id="hud">
+    <!-- LEFT COLUMN: MEDIA (flex 1.45) + SPEED + VOLTAGE -->
+    <section class="col">
+      <div class="card mode-youtube" id="media-card">
+        <div class="card-title">
+          <span>MEDIA</span>
+          <div class="source-btns">
+            <button class="src-btn yt active" id="btn-src-yt" type="button">YouTube</button>
+            <button class="src-btn sp" id="btn-src-sp" type="button">Spotify</button>
           </div>
         </div>
-      </article>
+        <div class="track-box">
+          <div class="track-title" id="track-title">BK2 Cruise Mix</div>
+          <div class="track-artist" id="track-artist">Tap YouTube or Spotify to launch</div>
+        </div>
+        <div class="media-controls">
+          <button class="media-btn" id="btn-prev" type="button">⏮</button>
+          <button class="media-btn" id="btn-play" type="button">⏯</button>
+          <button class="media-btn" id="btn-next" type="button">⏭</button>
+        </div>
+      </div>
 
-      <article class="card" id="card-voltage" style="flex:0.85;">
-        <div class="card-head"><span>System</span><span>12V BUS</span></div>
-        <div><span class="val-big" id="val-volt">--.-</span><span class="val-unit">V</span></div>
-      </article>
+      <div class="card">
+        <div class="card-title"><span>SPEED</span><span id="heading-readout">000°</span></div>
+        <div>
+          <span class="metric-val speed" id="val-speed">0</span>
+          <span class="metric-unit">MPH</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>BATTERY</span><span>OBD</span></div>
+        <div>
+          <span class="metric-val" id="val-volt">14.2</span>
+          <span class="metric-unit">V</span>
+        </div>
+      </div>
     </section>
 
-    <!-- Center Map & Speed Column -->
+    <!-- CENTER COLUMN: LIVE HEADING-UP MAP + TURN BANNER + GESTURES -->
     <section id="center-panel">
+      <div class="map-status" id="map-status">RIVERDALE UT · TILE CACHE</div>
+      <div id="turn-banner">
+        <div class="turn-arrow" id="turn-arrow">↑</div>
+        <div>
+          <div class="turn-dist" id="turn-dist">READY</div>
+          <div class="turn-street" id="turn-street">Tap map or NAV for route &amp; amenities</div>
+        </div>
+      </div>
       <canvas id="map-canvas"></canvas>
-
-      <div id="nav-banner" class="hidden">
-        <div class="nav-arrow-wrap" id="nav-arrow-icon">
-          <svg viewBox="0 0 24 24"><path d="M12 19V5M12 5l-6 6M12 5l6 6"/></svg>
-        </div>
-        <div class="nav-copy">
-          <div class="nav-dist" id="nav-step-dist">-- ft</div>
-          <div class="nav-road" id="nav-step-road">Calculating route...</div>
-          <div class="nav-eta" id="nav-summary">-- mi · -- min</div>
-        </div>
-      </div>
-
-      <div class="map-overlay-top">
-        <div class="speed-box">
-          <div class="speed-num" id="val-speed">--</div>
-          <div style="font-size:10px;color:var(--muted);font-weight:700;letter-spacing:0.08em;">MPH</div>
-        </div>
-        <div class="mutcd-sign stale" id="mutcd-sign">
-          <div class="mutcd-hdr">SPEED<br>LIMIT</div>
-          <div class="mutcd-val" id="val-limit">--</div>
-        </div>
-      </div>
-
+      <div id="amenity-popup"></div>
       <div class="map-controls">
-        <button class="map-btn" id="btn-zoom-in" title="Zoom In">+</button>
-        <button class="map-btn" id="btn-zoom-out" title="Zoom Out">-</button>
-        <button class="map-btn active" id="btn-zoom-auto" title="Speed-Adaptive Auto Zoom">A</button>
-      </div>
-
-      <div class="map-overlay-bottom">
-        <span class="gps-chip" id="gps-coords">--</span>
+        <button class="map-btn primary" id="btn-map-nav" type="button">NAV</button>
+        <button class="map-btn" id="btn-zoom-in" type="button">+</button>
+        <button class="map-btn" id="btn-zoom-out" type="button">−</button>
+        <button class="map-btn" id="btn-recenter" type="button">LOCK</button>
+        <button class="map-btn" id="btn-amenities" type="button">POI</button>
       </div>
     </section>
 
-    <!-- Right Column -->
-    <section class="col" id="col-right">
-      <article class="card" id="card-rpm" style="flex:1.35;">
-        <div class="card-head">
-          <span>Engine RPM</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span class="eco-badge" id="badge-eco">ECO</span>
-            <span id="rpm-zone-label">SAFE</span>
+    <!-- RIGHT COLUMN: RPM, THROTTLE, IAT / AMBIENT (Engine Load removed) -->
+    <section class="col">
+      <div class="card">
+        <div class="card-title"><span>ENGINE RPM</span><span>3.8 V6</span></div>
+        <div>
+          <span class="metric-val" id="val-rpm">850</span>
+          <span class="metric-unit">RPM</span>
+        </div>
+        <div class="bar"><i id="bar-rpm"></i></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>THROTTLE POS</span><span>TPS</span></div>
+        <div>
+          <span class="metric-val" id="val-tps">12</span>
+          <span class="metric-unit">%</span>
+        </div>
+        <div class="bar"><i id="bar-tps"></i></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>IAT / AMBIENT</span><span>°F</span></div>
+        <div class="dual-metrics">
+          <div>
+            <div class="card-title">IAT</div>
+            <div class="dual-val" id="val-iat">78°</div>
+          </div>
+          <div>
+            <div class="card-title">AMB</div>
+            <div class="dual-val" id="val-amb">42°</div>
           </div>
         </div>
-        <div><span class="val-big" id="val-rpm">----</span><span class="val-unit">RPM</span></div>
-        <div class="bar-track"><div class="bar-fill" id="bar-rpm"></div></div>
-        <div class="shift-leds" id="shift-leds"></div>
-      </article>
-
-      <article class="card" id="card-throttle" style="flex:1;">
-        <div class="card-head"><span>Throttle</span><span id="thr-zone">ECO</span></div>
-        <div><span class="val-big" id="val-thr">--</span><span class="val-unit">%</span></div>
-        <div class="bar-track"><div class="bar-fill" id="bar-thr"></div></div>
-      </article>
-
-      <article class="card" id="card-trip" style="flex:1;">
-        <div class="card-head"><span>Intake &amp; Amb</span><span id="gatt-profile">OBD</span></div>
-        <div class="trip-rows">
-          <div class="trip-row"><span>IAT</span><strong id="val-iat">-- °F</strong></div>
-          <div class="trip-row"><span>AMBIENT</span><strong id="val-amb">-- °F</strong></div>
-        </div>
-      </article>
+        <div class="metric-sub" id="route-summary">No active route</div>
+      </div>
     </section>
   </main>
-</div>
 
-<!-- Separate Navigation & Amenities Pop-up Menu -->
-<section id="nav-modal" class="hidden" aria-label="Navigation and Amenities Menu">
-  <div style="display:flex;justify-content:space-between;align-items:center;">
-    <strong style="font-size:14px;">DIY Navigation &amp; Nearby Amenities</strong>
-    <div style="display:flex;gap:6px;">
-      <button class="hud-btn" id="btn-nav-reroute">REROUTE</button>
-      <button class="hud-btn" id="btn-nav-clear">CLEAR</button>
-      <button class="hud-btn" id="btn-nav-close">X</button>
+  <!-- NAV & AMENITIES MODAL -->
+  <div id="nav-modal" role="dialog" aria-modal="true" aria-label="Navigation and Amenities">
+    <div class="modal-card">
+      <div class="row" style="justify-content:space-between;">
+        <strong>Navigation &amp; Nearby Amenities</strong>
+        <button class="btn" id="btn-close-modal" type="button">Close</button>
+      </div>
+      <div class="row">
+        <input type="text" id="nav-query" placeholder="Enter address or place (e.g., Ogden UT, Snowbasin)" />
+        <button class="btn cobalt" id="btn-go" type="button">Route</button>
+      </div>
+      <div class="preset-grid">
+        <button class="chip" data-dest="41.1799,-111.9746" data-label="Riverdale Crossing">Riverdale Crossing</button>
+        <button class="chip" data-dest="41.2230,-111.9738" data-label="Downtown Ogden">Downtown Ogden</button>
+        <button class="chip" data-dest="41.2160,-111.8569" data-label="Snowbasin Resort">Snowbasin Resort</button>
+      </div>
+      <div class="row" style="justify-content:space-between;">
+        <span class="card-title">Overpass Amenities (Gas / Food / Parking)</span>
+        <button class="btn" id="btn-scan-poi" type="button">Scan Area</button>
+      </div>
+      <div class="amenity-list" id="amenity-list"></div>
+      <div class="row">
+        <button class="btn" id="btn-clear-route" type="button">Clear Route</button>
+      </div>
     </div>
   </div>
-  <div class="nav-search-row">
-    <input id="nav-query" type="text" placeholder="Search address, place, or lat,lon..." autocomplete="off" />
-    <button class="hud-btn active" id="btn-nav-search">GO</button>
-  </div>
-  <div class="nav-presets">
-    <button class="hud-btn nav-preset" data-lat="41.1786" data-lon="-111.9999" data-name="Riverdale I-15 Merge">Riverdale I-15</button>
-    <button class="hud-btn nav-preset" data-lat="41.2469" data-lon="-111.8255" data-name="Ogden Canyon">Ogden Canyon</button>
-    <button class="hud-btn nav-preset" data-lat="40.7899" data-lon="-111.9791" data-name="SLC Airport">SLC Airport</button>
-  </div>
-  <div class="nav-results" id="nav-results"></div>
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-    <span style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.06em;">AMENITIES (OVERPASS)</span>
-    <div class="poi-filters">
-      <button class="hud-btn active poi-filter" data-kind="all">ALL</button>
-      <button class="hud-btn poi-filter" data-kind="fuel">GAS</button>
-      <button class="hud-btn poi-filter" data-kind="restaurant">FOOD</button>
-      <button class="hud-btn poi-filter" data-kind="cafe">COFFEE</button>
-      <button class="hud-btn poi-filter" data-kind="charging">EV</button>
-      <button class="hud-btn active" id="btn-poi-pins">PINS: ON</button>
-    </div>
-  </div>
-  <div class="poi-list" id="poi-list"></div>
-</section>
 
-<aside id="drawer" class="hidden">
-  <div style="display:flex;justify-content:space-between;align-items:center;">
-    <strong style="font-size:13px;">OBD &amp; GATT Diagnostics</strong>
-    <div style="display:flex;gap:6px;">
-      <button class="hud-btn" id="btn-probe">GATT SCAN</button>
-      <button class="hud-btn" id="btn-clear-log">CLEAR</button>
-      <button class="hud-btn" id="btn-close-log">X</button>
+  <!-- SLIDE-OUT LOG DRAWER -->
+  <aside id="drawer">
+    <div class="row" style="justify-content:space-between;">
+      <strong>HUD Diagnostic Log</strong>
+      <div class="row">
+        <button class="btn" id="btn-demo" type="button">DEMO: ON</button>
+        <button class="btn" id="btn-clear-log" type="button">Clear</button>
+        <button class="btn" id="btn-close-drawer" type="button">X</button>
+      </div>
     </div>
-  </div>
-  <div id="log-output"></div>
-</aside>
-
-<div id="toast"></div>
+    <div id="log-output"></div>
+  </aside>
 
 <script>
 (() => {
-  // File://-safe root-scoped service worker registration
-  if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  }
+  'use strict';
 
-  // Shift LEDs
-  const ledsEl = document.getElementById('shift-leds');
-  const leds = [];
-  for (let i = 0; i < 8; i++) {
-    const s = document.createElement('span');
-    ledsEl.appendChild(s);
-    leds.push(s);
-  }
+  /* =========================================================================
+     STATE & PERSISTENCE KEYS
+     ========================================================================= */
+  const STORAGE = {
+    OBD_NAME: 'bk2_obd_name',
+    OBD_ID: 'bk2_obd_id',
+    MEDIA_MODE: 'bk2_media_mode',
+    LAST_POS: 'bk2_last_pos'
+  };
 
   const state = {
-    rpm: null, throttle: null, coolantF: null, oilF: null, iatF: null, ambientF: null, voltage: null, load: null,
-    speedMph: null, speedLimitMph: null,
-    lat: 41.1786, lon: -111.9999, hasRealFix: false, lastGpsAt: 0, gpsError: false,
-    headingDeg: 0,
-    trackPoints: [],
-    lastObdAt: 0, bleDevice: null, writeChar: null, notifyChar: null,
-    lumMode: 'AUTO',
-    mediaTitle: 'Waiting for media session', lastMediaAt: 0,
-    cacheStatus: 'OFFLINE',
-    tileLru: new Map(),
-    tileCacheName: 'bk2-map-tiles-v1',
-    tileInflight: new Set(),
+    lat: 41.1783, // Riverdale, UT fallback
+    lon: -111.9768,
+    heading: 0,
+    speedMph: 0,
+    rpm: 850,
+    tps: 12,
+    iatF: 78,
+    ambF: 42,
+    volt: 14.2,
+    demo: true,
+    follow: true,
+    mediaMode: localStorage.getItem(STORAGE.MEDIA_MODE) || 'youtube',
+    // Map & tile cache
     mapZoom: 15.2,
-    targetZoom: 15.2,
-    autoZoom: true,
-    limitCache: new Map(),
-    demoActive: false,
-    demoStartedAt: 0,
-    nav: {
-      active: false,
-      dest: null,
-      coords: [],
-      steps: [],
-      stepIndex: 0,
-      stepOffset: 0,
-      distanceMeters: 0,
-      durationSec: 0,
-      lastRouteAt: 0,
-      rerouting: false,
-      overview: false
-    },
-    pois: [],
-    poiFilter: 'all',
-    poiPinsVisible: true,
-    poiCache: { key: '', at: 0, items: [] }
+    tileCacheName: 'bk2-map-tiles-v1',
+    tileMirrors: [
+      'https://a.basemaps.cartocdn.com/dark_all',
+      'https://b.basemaps.cartocdn.com/dark_all',
+      'https://c.basemaps.cartocdn.com/dark_all',
+      'https://d.basemaps.cartocdn.com/dark_all'
+    ],
+    tileMirrorIdx: 0,
+    tileLru: new Map(),
+    tileInflight: new Set(),
+    cacheStatus: 'CACHE',
+    // Routing & POIs
+    routeCoords: [],
+    routeSteps: [],
+    stepIdx: 0,
+    routeLabel: '',
+    routeRemainingKm: 0,
+    amenities: [],
+    selectedAmenity: null,
+    // BLE OBD
+    bleDevice: null,
+    bleCharWrite: null,
+    bleCharNotify: null,
+    bleConnected: false,
+    bleReconnectTimer: null,
+    gpsWatchId: null
   };
 
-  const logEl = document.getElementById('log-output');
-  const log = (msg) => {
+  const $ = (id) => document.getElementById(id);
+
+  function log(msg) {
+    const out = $('log-output');
     const ts = new Date().toTimeString().slice(0, 8);
-    logEl.textContent += `[${ts}] ${msg}\n`;
-    logEl.scrollTop = logEl.scrollHeight;
-  };
-  const toastEl = document.getElementById('toast');
-  let toastTimer;
-  const showToast = (msg) => {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
-  };
-
-  // Luminance AUTO / DAY / NIGHT
-  const lumModes = ['AUTO', 'DAY', 'NIGHT'];
-  const lumBtn = document.getElementById('btn-lum');
-  function formatLumLabel(mode) {
-    if (mode === 'DAY') return '☀';
-    if (mode === 'NIGHT') return '🌙';
-    return 'AUTO';
-  }
-  function applyLuminance() {
-    document.body.classList.remove('lum-day', 'lum-night');
-    let effective = state.lumMode;
-    if (effective === 'AUTO') {
-      const hr = new Date().getHours();
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      effective = (hr >= 7 && hr < 18 && !prefersDark) ? 'DAY' : 'NIGHT';
-    }
-    if (effective === 'DAY') document.body.classList.add('lum-day');
-    if (effective === 'NIGHT') document.body.classList.add('lum-night');
-    lumBtn.textContent = `LUM: ${formatLumLabel(state.lumMode)}`;
-  }
-  lumBtn.addEventListener('click', () => {
-    const idx = (lumModes.indexOf(state.lumMode) + 1) % lumModes.length;
-    state.lumMode = lumModes[idx];
-    applyLuminance();
-    showToast(`Luminance: ${formatLumLabel(state.lumMode)}`);
-  });
-  applyLuminance();
-
-  // Drawer controls
-  const drawer = document.getElementById('drawer');
-  document.getElementById('btn-log').addEventListener('click', () => drawer.classList.toggle('hidden'));
-  document.getElementById('btn-close-log').addEventListener('click', () => drawer.classList.add('hidden'));
-  document.getElementById('btn-clear-log').addEventListener('click', () => { logEl.textContent = ''; });
-
-  // Multi-profile GATT discovery prioritizing gwscan-nwpf
-  const UART_PROFILES = [
-    { name: 'NUS', service: '6e400001-b5a3-f393-e0a9-e50e24dcca9e' },
-    { name: 'FFF0', service: '0000fff0-0000-1000-8000-00805f9b34fb' },
-    { name: 'E781', service: '0000e781-0000-1000-8000-00805f9b34fb' }
-  ];
-  const ALL_OPTIONAL_SERVICES = UART_PROFILES.map(p => p.service).concat([
-    '0000ffe0-0000-1000-8000-00805f9b34fb',
-    '000018f0-0000-1000-8000-00805f9b34fb'
-  ]);
-
-  let rxBuffer = '';
-  function handleNotification(ev) {
-    const bytes = new Uint8Array(ev.target.value.buffer);
-    const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join(' ');
-    const txt = new TextDecoder().decode(bytes);
-    log(`RX [${hex}] ${txt.replace(/[^\x20-\x7E]/g, '.')}`);
-    rxBuffer += txt;
-    if (rxBuffer.includes('>') || rxBuffer.includes('\r')) {
-      parseObdFrame(rxBuffer);
-      rxBuffer = '';
-    }
+    out.textContent += `[${ts}] ${msg}\n`;
+    out.scrollTop = out.scrollHeight;
   }
 
-  function parseObdFrame(raw) {
-    const clean = raw.replace(/[>\r\n\s]/g, '').toUpperCase();
-    state.lastObdAt = Date.now();
-    if (clean.includes('410C') && clean.length >= 8) {
-      const i = clean.indexOf('410C');
-      const a = parseInt(clean.slice(i + 4, i + 6), 16);
-      const b = parseInt(clean.slice(i + 6, i + 8), 16);
-      if (!Number.isNaN(a) && !Number.isNaN(b)) state.rpm = ((a * 256) + b) / 4;
-    }
-    if (clean.includes('4105') && clean.length >= 6) {
-      const i = clean.indexOf('4105');
-      state.coolantF = ((parseInt(clean.slice(i + 4, i + 6), 16) - 40) * 9 / 5) + 32;
-    }
-    if (clean.includes('415C') && clean.length >= 6) {
-      const i = clean.indexOf('415C');
-      state.oilF = ((parseInt(clean.slice(i + 4, i + 6), 16) - 40) * 9 / 5) + 32;
-    }
-    if (clean.includes('4111') && clean.length >= 6) {
-      const i = clean.indexOf('4111');
-      state.throttle = (parseInt(clean.slice(i + 4, i + 6), 16) * 100) / 255;
-    }
-    if (clean.includes('4104') && clean.length >= 6) {
-      const i = clean.indexOf('4104');
-      state.load = (parseInt(clean.slice(i + 4, i + 6), 16) * 100) / 255;
-    }
-    if (clean.includes('410F') && clean.length >= 6) {
-      const i = clean.indexOf('410F');
-      state.iatF = ((parseInt(clean.slice(i + 4, i + 6), 16) - 40) * 9 / 5) + 32;
-    }
-    if (clean.includes('4146') && clean.length >= 6) {
-      const i = clean.indexOf('4146');
-      state.ambientF = ((parseInt(clean.slice(i + 4, i + 6), 16) - 40) * 9 / 5) + 32;
-    }
-  }
+  /* =========================================================================
+     SERVICE WORKER REGISTRATION (ROOT-SCOPED, FILE:// SAFE)
+     ========================================================================= */
+  if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').then(() => {
+      log('SW registered (./sw.js)');
+    }).catch((e) => log('SW register err: ' + e.message));
 
-  async function writeCmd(cmd) {
-    if (!state.writeChar) return;
-    const data = new TextEncoder().encode(cmd + '\r');
-    log(`TX ${cmd}`);
-    try {
-      if (state.writeChar.properties.writeWithoutResponse) {
-        await state.writeChar.writeValueWithoutResponse(data);
-      } else {
-        await state.writeChar.writeValue(data);
+    navigator.serviceWorker.addEventListener('message', (ev) => {
+      if (ev.data?.type === 'TILE_CACHE_STATUS') {
+        state.cacheStatus = ev.data.status || state.cacheStatus;
       }
-    } catch (err) {
-      log(`TX err: ${err.message}`);
+    });
+  }
+
+  /* =========================================================================
+     MEDIA CARD (YOUTUBE RED / SPOTIFY GREEN + APP LAUNCH)
+     ========================================================================= */
+  function setMediaMode(mode, launchApp = false) {
+    state.mediaMode = mode === 'spotify' ? 'spotify' : 'youtube';
+    localStorage.setItem(STORAGE.MEDIA_MODE, state.mediaMode);
+
+    const card = $('media-card');
+    card.classList.toggle('mode-youtube', state.mediaMode === 'youtube');
+    card.classList.toggle('mode-spotify', state.mediaMode === 'spotify');
+
+    $('btn-src-yt').classList.toggle('active', state.mediaMode === 'youtube');
+    $('btn-src-sp').classList.toggle('active', state.mediaMode === 'spotify');
+
+    if (state.mediaMode === 'youtube') {
+      $('track-title').textContent = 'YouTube Music';
+      $('track-artist').textContent = 'Red OEM+ mode · music.youtube.com';
+      if (launchApp) window.open('https://music.youtube.com', '_blank', 'noopener');
+    } else {
+      $('track-title').textContent = 'Spotify';
+      $('track-artist').textContent = 'Green OEM+ mode · open.spotify.com';
+      if (launchApp) window.open('https://open.spotify.com', '_blank', 'noopener');
     }
   }
 
-  async function connectBle() {
-    if (!navigator.bluetooth) {
-      showToast('Web Bluetooth unavailable');
-      log('navigator.bluetooth missing');
-      return;
+  $('btn-src-yt').addEventListener('click', () => setMediaMode('youtube', true));
+  $('btn-src-sp').addEventListener('click', () => setMediaMode('spotify', true));
+  setMediaMode(state.mediaMode, false);
+
+  /* =========================================================================
+     OBD-II BLE PERSISTENCE & AUTO-RECONNECT
+     ========================================================================= */
+  function updateBleUi() {
+    const savedName = localStorage.getItem(STORAGE.OBD_NAME);
+    const dot = $('ble-dot');
+    const label = $('ble-label');
+    dot.className = 'dot';
+    if (state.bleConnected) {
+      dot.classList.add('ok');
+      label.textContent = state.bleDevice?.name || savedName || 'OBD OK';
+    } else if (savedName) {
+      dot.classList.add('warn');
+      label.textContent = `${savedName} (AUTO)`;
+    } else {
+      label.textContent = 'OBD BLE';
     }
+  }
+
+  function bindGattDevice(device) {
+    if (!device) return;
+    state.bleDevice = device;
+    if (device.name) localStorage.setItem(STORAGE.OBD_NAME, device.name);
+    if (device.id) localStorage.setItem(STORAGE.OBD_ID, device.id);
+
+    device.removeEventListener('gattserverdisconnected', onBleDisconnected);
+    device.addEventListener('gattserverdisconnected', onBleDisconnected);
+    updateBleUi();
+  }
+
+  function onBleDisconnected() {
+    state.bleConnected = false;
+    log('OBD BLE disconnected; scheduling auto-reconnect');
+    updateBleUi();
+    scheduleBleReconnect();
+  }
+
+  async function connectGatt(device) {
     try {
-      let device;
-      try {
-        device = await navigator.bluetooth.requestDevice({
-          filters: [{ namePrefix: 'gwscan' }, { namePrefix: 'GWSCAN' }, { namePrefix: 'OBD' }, { namePrefix: 'ELM' }],
-          optionalServices: ALL_OPTIONAL_SERVICES
-        });
-      } catch (_) {
-        device = await navigator.bluetooth.requestDevice({
-          acceptAllDevices: true,
-          optionalServices: ALL_OPTIONAL_SERVICES
-        });
-      }
-      state.bleDevice = device;
-      device.addEventListener('gattserverdisconnected', () => {
-        const pill = document.getElementById('pill-ble');
-        pill.textContent = 'BLE: LOST';
-        pill.className = 'pill stale';
-        log('BLE disconnected');
-      });
+      bindGattDevice(device);
+      if (!device.gatt) return false;
       const server = await device.gatt.connect();
       const services = await server.getPrimaryServices();
-      services.sort((a, b) => {
-        const sa = UART_PROFILES.findIndex(p => p.service === a.uuid);
-        const sb = UART_PROFILES.findIndex(p => p.service === b.uuid);
-        return (sa === -1 ? 99 : sa) - (sb === -1 ? 99 : sb);
-      });
-      let matched = null;
       for (const svc of services) {
         const chars = await svc.getCharacteristics();
-        const notify = chars.find(c => c.properties.notify || c.properties.indicate);
-        const write = chars.find(c => c.properties.write || c.properties.writeWithoutResponse);
-        if (notify && write) { matched = { svc, notify, write }; break; }
+        for (const ch of chars) {
+          if (ch.properties.notify || ch.properties.indicate) {
+            state.bleCharNotify = ch;
+            await ch.startNotifications();
+            ch.addEventListener('characteristicvaluechanged', handleObdNotify);
+          }
+          if (ch.properties.write || ch.properties.writeWithoutResponse) {
+            state.bleCharWrite = ch;
+          }
+        }
       }
-      if (!matched) {
-        log('No notify+write GATT pair found');
-        showToast('No UART pair found');
-        return;
-      }
-      state.notifyChar = matched.notify;
-      state.writeChar = matched.write;
-      await matched.notify.startNotifications();
-      matched.notify.addEventListener('characteristicvaluechanged', handleNotification);
-      document.getElementById('gatt-profile').textContent = matched.svc.uuid.slice(4, 8).toUpperCase();
-      const pill = document.getElementById('pill-ble');
-      pill.textContent = `BLE: ${device.name || 'OK'}`;
-      pill.className = 'pill ok';
-      for (const cmd of ['ATZ', 'ATE0', 'ATL0', 'ATSP0']) {
-        await writeCmd(cmd);
-        await new Promise(r => setTimeout(r, 140));
-      }
-    } catch (err) {
-      log(`BLE error: ${err.message}`);
-      showToast('BLE connect cancelled/failed');
+      state.bleConnected = true;
+      state.demo = false;
+      log(`OBD connected: ${device.name || device.id}`);
+      updateBleUi();
+      pollObdPids();
+      return true;
+    } catch (e) {
+      state.bleConnected = false;
+      updateBleUi();
+      return false;
     }
   }
-  document.getElementById('btn-ble').addEventListener('click', connectBle);
 
-  document.getElementById('btn-probe').addEventListener('click', async () => {
-    if (!state.bleDevice || !state.bleDevice.gatt.connected) {
-      log('Connect BLE first to dump GATT');
+  function handleObdNotify(ev) {
+    const txt = new TextDecoder().decode(ev.target.value).trim();
+    const clean = txt.replace(/[\r\n>]/g, ' ');
+    if (clean.includes('41 0C')) {
+      const b = clean.split('41 0C')[1].trim().split(/\s+/);
+      if (b.length >= 2) state.rpm = Math.round(((parseInt(b[0], 16) * 256) + parseInt(b[1], 16)) / 4);
+    } else if (clean.includes('41 0D')) {
+      const b = clean.split('41 0D')[1].trim().split(/\s+/);
+      if (b.length >= 1) state.speedMph = Math.round(parseInt(b[0], 16) * 0.621371);
+    } else if (clean.includes('41 11')) {
+      const b = clean.split('41 11')[1].trim().split(/\s+/);
+      if (b.length >= 1) state.tps = Math.round((parseInt(b[0], 16) * 100) / 255);
+    } else if (clean.includes('41 0F')) {
+      const b = clean.split('41 0F')[1].trim().split(/\s+/);
+      if (b.length >= 1) state.iatF = Math.round(((parseInt(b[0], 16) - 40) * 9) / 5 + 32);
+    } else if (clean.includes('41 46')) {
+      const b = clean.split('41 46')[1].trim().split(/\s+/);
+      if (b.length >= 1) state.ambF = Math.round(((parseInt(b[0], 16) - 40) * 9) / 5 + 32);
+    }
+  }
+
+  async function sendObdCmd(cmd) {
+    if (!state.bleCharWrite) return;
+    const data = new TextEncoder().encode(cmd + '\r');
+    try {
+      if (state.bleCharWrite.writeValueWithoutResponse) {
+        await state.bleCharWrite.writeValueWithoutResponse(data);
+      } else {
+        await state.bleCharWrite.writeValue(data);
+      }
+    } catch (_) {}
+  }
+
+  async function pollObdPids() {
+    if (!state.bleConnected) return;
+    await sendObdCmd('010C');
+    await sendObdCmd('010D');
+    await sendObdCmd('0111');
+    await sendObdCmd('010F');
+    await sendObdCmd('0146');
+    await sendObdCmd('ATRV');
+  }
+
+  function scheduleBleReconnect() {
+    clearTimeout(state.bleReconnectTimer);
+    if (!navigator.bluetooth?.getDevices) return;
+    state.bleReconnectTimer = setTimeout(async () => {
+      try {
+        const savedId = localStorage.getItem(STORAGE.OBD_ID);
+        if (!savedId || state.bleConnected) return;
+        const devices = await navigator.bluetooth.getDevices();
+        const match = devices.find((d) => d.id === savedId);
+        if (match) {
+          log(`Auto-reconnecting to ${match.name || match.id}...`);
+          await connectGatt(match);
+        }
+      } catch (_) {}
+      if (!state.bleConnected) scheduleBleReconnect();
+    }, 5000);
+  }
+
+  $('btn-ble').addEventListener('click', async () => {
+    if (!navigator.bluetooth) {
+      log('Web Bluetooth unavailable on this browser');
       return;
     }
-    const svcs = await state.bleDevice.gatt.getPrimaryServices();
-    for (const s of svcs) {
-      log(`SVC ${s.uuid}`);
-      const cs = await s.getCharacteristics();
-      for (const c of cs) {
-        const p = Object.entries(c.properties).filter(([, v]) => v).map(([k]) => k).join(',');
-        log(`  CHR ${c.uuid} [${p}]`);
+    try {
+      const device = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: ['0000fff0-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2']
+      });
+      await connectGatt(device);
+    } catch (e) {
+      log('BLE picker cancelled/err: ' + e.message);
+    }
+  });
+
+  setInterval(pollObdPids, 900);
+  updateBleUi();
+  scheduleBleReconnect();
+
+  /* =========================================================================
+     GPS GEOLOCATION
+     ========================================================================= */
+  function startGps() {
+    if (!('geolocation' in navigator)) return;
+    state.gpsWatchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        state.lat = pos.coords.latitude;
+        state.lon = pos.coords.longitude;
+        if (typeof pos.coords.heading === 'number' && !Number.isNaN(pos.coords.heading)) {
+          state.heading = pos.coords.heading;
+        }
+        if (typeof pos.coords.speed === 'number' && !Number.isNaN(pos.coords.speed) && !state.bleConnected) {
+          state.speedMph = Math.round(pos.coords.speed * 2.23694);
+        }
+        $('gps-dot').className = 'dot ok';
+        $('gps-label').textContent = 'GPS OK';
+        advanceRouteStep();
+      },
+      () => {
+        $('gps-dot').className = 'dot warn';
+        $('gps-label').textContent = 'RIVERDALE';
+      },
+      { enableHighAccuracy: true, maximumAge: 1500, timeout: 8000 }
+    );
+  }
+
+  $('btn-gps').addEventListener('click', startGps);
+  startGps();
+
+  /* =========================================================================
+     TILE CACHE (MIRROR ROTATION + CACHE STORAGE OFFLINE FALLBACK)
+     ========================================================================= */
+  function lonLatToTile(lon, lat, zoom) {
+    const n = Math.pow(2, zoom);
+    const x = ((lon + 180) / 360) * n;
+    const latRad = (lat * Math.PI) / 180;
+    const y = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+    return { x, y };
+  }
+
+  function getTile(tx, ty, zoom) {
+    const z = Math.round(zoom);
+    const maxT = Math.pow(2, z);
+    const wx = ((tx % maxT) + maxT) % maxT;
+    if (ty < 0 || ty >= maxT) return null;
+    const key = `${z}/${wx}/${ty}`;
+
+    if (state.tileLru.has(key)) {
+      const entry = state.tileLru.get(key);
+      state.tileLru.delete(key);
+      state.tileLru.set(key, entry);
+      return entry;
+    }
+    if (state.tileInflight.has(key)) return null;
+    state.tileInflight.add(key);
+
+    const mirror = state.tileMirrors[state.tileMirrorIdx % state.tileMirrors.length];
+    state.tileMirrorIdx++;
+    const url = `${mirror}/${z}/${wx}/${ty}.png`;
+
+    (async () => {
+      try {
+        let blob = null;
+        let fromCache = false;
+        if (location.protocol !== 'file:' && 'caches' in window) {
+          const cache = await caches.open(state.tileCacheName);
+          const keys = await cache.keys();
+          const matchReq = keys.find((r) => r.url.endsWith(`/${z}/${wx}/${ty}.png`));
+          if (matchReq) {
+            const cached = await cache.match(matchReq);
+            if (cached && cached.ok) {
+              blob = await cached.blob();
+              fromCache = true;
+            }
+          }
+          if (!blob && navigator.onLine !== false) {
+            const resp = await fetch(url, { mode: 'cors', cache: 'no-store' });
+            if (resp.ok) {
+              await cache.put(url, resp.clone());
+              blob = await resp.blob();
+              state.cacheStatus = 'LIVE';
+            }
+          } else if (fromCache) {
+            state.cacheStatus = 'CACHED';
+          }
+        } else if (navigator.onLine !== false) {
+          const resp = await fetch(url, { mode: 'cors' });
+          if (resp.ok) {
+            blob = await resp.blob();
+            state.cacheStatus = 'LIVE';
+          }
+        }
+
+        if (blob && blob.size > 0) {
+          const bitmap = await createImageBitmap(blob);
+          state.tileLru.set(key, { img: bitmap, ready: true });
+          if (state.tileLru.size > 160) {
+            const oldestKey = state.tileLru.keys().next().value;
+            const oldest = state.tileLru.get(oldestKey);
+            if (oldest?.img?.close) oldest.img.close();
+            state.tileLru.delete(oldestKey);
+          }
+        } else {
+          state.tileLru.set(key, { img: null, ready: false });
+        }
+      } catch (_) {
+        state.tileLru.set(key, { img: null, ready: false });
+      } finally {
+        state.tileInflight.delete(key);
       }
-    }
-  });
+    })();
 
-  const pids = ['010C', '0105', '0111', '0104', '015C', '010F', '0146'];
-  let pidIdx = 0;
-  setInterval(async () => {
-    if (state.writeChar && state.bleDevice?.gatt?.connected) {
-      await writeCmd(pids[pidIdx % pids.length]);
-      pidIdx++;
-    }
-  }, 450);
-
-  // Canvas & Zoom Controls
-  const mapCanvas = document.getElementById('map-canvas');
-  const mctx = mapCanvas.getContext('2d');
-  function resizeMap() {
-    const r = mapCanvas.parentElement.getBoundingClientRect();
-    mapCanvas.width = Math.max(1, Math.floor(r.width * devicePixelRatio));
-    mapCanvas.height = Math.max(1, Math.floor(r.height * devicePixelRatio));
-  }
-  window.addEventListener('resize', resizeMap);
-  resizeMap();
-
-  const zoomInBtn = document.getElementById('btn-zoom-in');
-  const zoomOutBtn = document.getElementById('btn-zoom-out');
-  const zoomAutoBtn = document.getElementById('btn-zoom-auto');
-
-  zoomInBtn.addEventListener('click', () => {
-    state.autoZoom = false;
-    zoomAutoBtn.classList.remove('active');
-    state.targetZoom = Math.min(18, state.targetZoom + 0.7);
-    showToast(`Zoom ${state.targetZoom.toFixed(1)}`);
-  });
-  zoomOutBtn.addEventListener('click', () => {
-    state.autoZoom = false;
-    zoomAutoBtn.classList.remove('active');
-    state.targetZoom = Math.max(12, state.targetZoom - 0.7);
-    showToast(`Zoom ${state.targetZoom.toFixed(1)}`);
-  });
-  zoomAutoBtn.addEventListener('click', () => {
-    state.autoZoom = !state.autoZoom;
-    zoomAutoBtn.classList.toggle('active', state.autoZoom);
-    showToast(state.autoZoom ? 'Auto-Zoom ON' : 'Auto-Zoom OFF');
-  });
-
-  function pushTrackPoint(lat, lon) {
-    const last = state.trackPoints[state.trackPoints.length - 1];
-    if (!last || Math.hypot(lat - last.lat, lon - last.lon) > 0.00004) {
-      state.trackPoints.push({ lat, lon });
-      if (state.trackPoints.length > 180) state.trackPoints.shift();
-    }
+    return null;
   }
 
+  /* =========================================================================
+     OSRM ROUTING & OVERPASS AMENITIES
+     ========================================================================= */
   function haversineMeters(lat1, lon1, lat2, lon2) {
     const R = 6371000;
-    const toRad = (d) => (d * Math.PI) / 180;
-    const dLat = toRad(lat2 - lat1);
-    const dLon = toRad(lon2 - lon1);
-    const a = Math.sin(dLat / 2) ** 2 +
-      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
     return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  async function fetchSpeedLimit(lat, lon) {
-    const key = `${lat.toFixed(3)},${lon.toFixed(3)}`;
-    if (state.limitCache.has(key)) {
-      state.speedLimitMph = state.limitCache.get(key);
-      state.cacheStatus = 'CACHED';
-      return;
-    }
+  function maneuverArrow(modifier, type) {
+    if (type === 'arrive') return '◎';
+    if (!modifier) return '↑';
+    if (modifier.includes('left')) return '↰';
+    if (modifier.includes('right')) return '↱';
+    if (modifier.includes('uturn')) return '↶';
+    return '↑';
+  }
+
+  async function routeTo(destLat, destLon, label) {
     try {
-      const q = `[out:json][timeout:4];way(around:35,${lat},${lon})[maxspeed];out tags 1;`;
-      const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: q });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const json = await res.json();
-      const raw = json.elements?.[0]?.tags?.maxspeed || '';
-      const num = parseInt(raw, 10);
-      if (!Number.isNaN(num)) {
-        const mph = raw.toLowerCase().includes('kph') ? Math.round(num * 0.621371) : num;
-        state.speedLimitMph = mph;
-        state.limitCache.set(key, mph);
-        if (state.limitCache.size > 60) state.limitCache.delete(state.limitCache.keys().next().value);
-        state.cacheStatus = 'LIVE';
-      }
-    } catch (_) {
-      state.cacheStatus = state.speedLimitMph != null ? 'CACHED' : 'OFFLINE';
-    }
-  }
-
-  if ('geolocation' in navigator) {
-    navigator.geolocation.watchPosition(pos => {
-      state.lat = pos.coords.latitude;
-      state.lon = pos.coords.longitude;
-      state.hasRealFix = true;
-      state.lastGpsAt = Date.now();
-      state.gpsError = false;
-      if (pos.coords.heading != null && !Number.isNaN(pos.coords.heading)) {
-        state.headingDeg = pos.coords.heading;
-      }
-      if (pos.coords.speed != null && !Number.isNaN(pos.coords.speed)) {
-        state.speedMph = Math.round(pos.coords.speed * 2.23694);
-      }
-      pushTrackPoint(state.lat, state.lon);
-      fetchSpeedLimit(state.lat, state.lon);
-    }, () => {
-      state.gpsError = true;
-    }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 8000 });
-  }
-
-  // Media Session metadata
-  if ('mediaSession' in navigator) {
-    setInterval(() => {
-      const meta = navigator.mediaSession.metadata;
-      if (meta && (meta.title || meta.artist)) {
-        state.mediaTitle = [meta.artist, meta.title].filter(Boolean).join(' — ');
-        state.lastMediaAt = Date.now();
-      }
-    }, 1000);
-  }
-
-  // DIY OSRM Routing & Maneuver Banner
-  function formatManeuverArrow(type, modifier) {
-    const m = (modifier || '').toLowerCase();
-    if (type === 'arrive') return '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>';
-    if (m.includes('sharp left')) return '<path d="M18 19V11l-9-6M9 5v6M9 5h6"/>';
-    if (m.includes('sharp right')) return '<path d="M6 19V11l9-6M15 5v6M15 5h-6"/>';
-    if (m.includes('left')) return '<path d="M18 19v-6a4 4 0 0 0-4-4H5M5 9l5-5M5 9l5 5"/>';
-    if (m.includes('right')) return '<path d="M6 19v-6a4 4 0 0 1 4-4h9M19 9l-5-5M19 9l-5 5"/>';
-    if (m.includes('uturn')) return '<path d="M7 19v-7a5 5 0 0 1 10 0v7M17 19l-3-3M17 19l3-3"/>';
-    return '<path d="M12 19V5M12 5l-6 6M12 5l6 6"/>';
-  }
-
-  async function fetchOsrmRoute(dest, force = false) {
-    const now = Date.now();
-    if (!force && now - state.nav.lastRouteAt < 3500) return;
-    if (state.nav.rerouting) return;
-    state.nav.rerouting = true;
-    state.nav.lastRouteAt = now;
-    try {
-      const url = `https://router.project-osrm.org/route/v1/driving/${state.lon},${state.lat};${dest.lon},${dest.lat}?steps=true&geometries=geojson&overview=full`;
+      const url = `https://router.project-osrm.org/route/v1/driving/${state.lon},${state.lat};${destLon},${destLat}?overview=full&geometries=geojson&steps=true`;
       const res = await fetch(url);
-      if (!res.ok) throw new Error('OSRM ' + res.status);
       const data = await res.json();
       const route = data.routes?.[0];
-      if (!route) throw new Error('No route');
-      state.nav.active = true;
-      state.nav.dest = dest;
-      state.nav.coords = route.geometry?.coordinates || [];
-      state.nav.steps = route.legs?.[0]?.steps || [];
-      state.nav.stepIndex = 0;
-      state.nav.stepOffset = 0;
-      state.nav.distanceMeters = route.distance || 0;
-      state.nav.durationSec = route.duration || 0;
-      showToast(`Route: ${dest.name}`);
-      log(`OSRM route to ${dest.name}`);
-    } catch (err) {
-      log(`OSRM error: ${err.message}`);
-      showToast('Route unavailable');
-    } finally {
-      state.nav.rerouting = false;
+      if (!route) throw new Error('No route returned');
+
+      state.routeCoords = route.geometry.coordinates.map(([lon, lat]) => ({ lat, lon }));
+      state.routeSteps = route.legs?.[0]?.steps || [];
+      state.stepIdx = 0;
+      state.routeLabel = label || 'Destination';
+      state.routeRemainingKm = route.distance / 1000;
+      advanceRouteStep();
+      log(`OSRM route: ${state.routeLabel} (${(route.distance / 1609.34).toFixed(1)} mi)`);
+    } catch (e) {
+      log('OSRM err: ' + e.message);
     }
   }
 
-  function updateNavProgress() {
-    const banner = document.getElementById('nav-banner');
-    if (!state.nav.active || !state.nav.coords.length) {
-      banner.classList.add('hidden');
+  function advanceRouteStep() {
+    if (!state.routeSteps.length) {
+      $('turn-dist').textContent = 'READY';
+      $('turn-street').textContent = 'Tap map or NAV for route & amenities';
+      $('route-summary').textContent = 'No active route';
       return;
     }
-    banner.classList.remove('hidden');
-
-    let closestIdx = 0, bestDist = Infinity;
-    for (let i = 0; i < state.nav.coords.length; i++) {
-      const [lon, lat] = state.nav.coords[i];
-      const d = haversineMeters(state.lat, state.lon, lat, lon);
-      if (d < bestDist) { bestDist = d; closestIdx = i; }
+    const step = state.routeSteps[state.stepIdx] || state.routeSteps[state.routeSteps.length - 1];
+    const [mLon, mLat] = step.maneuver.location;
+    const distM = haversineMeters(state.lat, state.lon, mLat, mLon);
+    if (distM < 35 && state.stepIdx < state.routeSteps.length - 1) {
+      state.stepIdx++;
+      return advanceRouteStep();
     }
-    if (closestIdx > 0 && bestDist < 120) {
-      state.nav.coords = state.nav.coords.slice(closestIdx);
-    }
-    if (!state.demoActive && bestDist > 85 && state.nav.dest) {
-      fetchOsrmRoute(state.nav.dest);
-    }
-    while (state.nav.stepIndex < state.nav.steps.length - 1) {
-      const loc = state.nav.steps[state.nav.stepIndex].maneuver?.location;
-      if (!loc) break;
-      if (haversineMeters(state.lat, state.lon, loc[1], loc[0]) < 30) state.nav.stepIndex++;
-      else break;
-    }
-
-    const displayIdx = Math.max(0, Math.min(state.nav.steps.length - 1, state.nav.stepIndex + state.nav.stepOffset));
-    const step = state.nav.steps[displayIdx] || {};
-    const loc = step.maneuver?.location;
-    const dStep = loc ? haversineMeters(state.lat, state.lon, loc[1], loc[0]) : (step.distance || 0);
-    const feet = Math.round(dStep * 3.28084);
-    document.getElementById('nav-step-dist').textContent =
-      feet >= 1000 ? `${(dStep / 1609.34).toFixed(1)} mi` : `${Math.max(50, Math.round(feet / 10) * 10)} ft`;
-    document.getElementById('nav-step-road').textContent =
-      step.name ? `${step.maneuver?.modifier || 'Continue'} · ${step.name}` : (step.maneuver?.instruction || 'Follow route');
-
-    let remMeters = 0;
-    for (let i = 0; i < state.nav.coords.length - 1; i++) {
-      const [aLon, aLat] = state.nav.coords[i];
-      const [bLon, bLat] = state.nav.coords[i + 1];
-      remMeters += haversineMeters(aLat, aLon, bLat, bLon);
-    }
-    const speedMps = Math.max(12, (state.speedMph || 55) * 0.44704);
-    const etaMin = Math.max(1, Math.round(remMeters / speedMps / 60));
-    document.getElementById('nav-summary').textContent = `${(remMeters / 1609.34).toFixed(1)} mi · ~${etaMin} min`;
-    const svg = document.querySelector('#nav-arrow-icon svg');
-    if (svg) svg.innerHTML = formatManeuverArrow(step.maneuver?.type, step.maneuver?.modifier);
+    const distFt = Math.round(distM * 3.28084);
+    $('turn-arrow').textContent = maneuverArrow(step.maneuver.modifier, step.maneuver.type);
+    $('turn-dist').textContent = distFt > 1000 ? `${(distM / 1609.34).toFixed(1)} MI` : `${distFt} FT`;
+    $('turn-street').textContent = step.name || step.maneuver.type || 'Continue';
+    $('route-summary').textContent = `${state.routeLabel} · ${state.routeRemainingKm.toFixed(1)} km`;
   }
 
-  // Overpass amenities
-  async function fetchNearbyPois(lat, lon) {
-    const key = `${lat.toFixed(2)},${lon.toFixed(2)}`;
-    const now = Date.now();
-    if (state.poiCache.key === key && now - state.poiCache.at < 180000) {
-      state.pois = state.poiCache.items;
-      renderPoiList();
+  async function geocodeAndRoute(query) {
+    const q = query.trim();
+    if (!q) return;
+    if (/^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(q)) {
+      const [lat, lon] = q.split(',').map(Number);
+      await routeTo(lat, lon, q);
       return;
     }
     try {
-      const q = `[out:json][timeout:6];(node(around:2400,${lat},${lon})[amenity~"fuel|restaurant|cafe|charging_station"];);out center 24;`;
-      const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: q });
-      if (!res.ok) throw new Error('POI ' + res.status);
-      const data = await res.json();
-      const items = (data.elements || []).map(el => {
-        const amenity = el.tags?.amenity || 'place';
-        const kind = amenity === 'charging_station' ? 'charging' : amenity;
-        return { id: el.id, kind, name: el.tags?.name || el.tags?.brand || kind.toUpperCase(), lat: el.lat, lon: el.lon };
-      });
-      state.poiCache = { key, at: now, items };
-      state.pois = items;
-      renderPoiList();
-    } catch (_) {
-      renderPoiList();
-    }
-  }
-
-  function renderPoiList() {
-    const list = document.getElementById('poi-list');
-    const filtered = state.pois
-      .filter(p => state.poiFilter === 'all' || p.kind === state.poiFilter)
-      .map(p => ({ ...p, distMi: haversineMeters(state.lat, state.lon, p.lat, p.lon) / 1609.34 }))
-      .sort((a, b) => a.distMi - b.distMi)
-      .slice(0, 12);
-    if (!filtered.length) {
-      list.innerHTML = '<div class="nav-item"><span>No nearby amenities cached yet</span></div>';
-      return;
-    }
-    list.innerHTML = '';
-    filtered.forEach(p => {
-      const row = document.createElement('div');
-      row.className = 'nav-item';
-      row.innerHTML = `<span><strong>[${p.kind.toUpperCase()}]</strong> ${p.name}</span><span>${p.distMi.toFixed(1)} mi</span>`;
-      row.addEventListener('click', () => {
-        navModal.classList.add('hidden');
-        fetchOsrmRoute({ name: p.name, lat: p.lat, lon: p.lon }, true);
-      });
-      list.appendChild(row);
-    });
-  }
-
-  // Navigation & Amenities Modal
-  const navModal = document.getElementById('nav-modal');
-  function openNavModal() {
-    navModal.classList.remove('hidden');
-    fetchNearbyPois(state.lat, state.lon);
-  }
-  document.getElementById('btn-nav-close').addEventListener('click', () => navModal.classList.add('hidden'));
-  document.getElementById('btn-nav-clear').addEventListener('click', () => {
-    state.nav.active = false;
-    state.nav.coords = [];
-    state.nav.steps = [];
-    document.getElementById('nav-banner').classList.add('hidden');
-    showToast('Route cleared');
-  });
-  document.getElementById('btn-nav-reroute').addEventListener('click', () => {
-    if (state.nav.dest) fetchOsrmRoute(state.nav.dest, true);
-  });
-  const poiPinsBtn = document.getElementById('btn-poi-pins');
-  poiPinsBtn.addEventListener('click', () => {
-    state.poiPinsVisible = !state.poiPinsVisible;
-    poiPinsBtn.textContent = `PINS: ${state.poiPinsVisible ? 'ON' : 'OFF'}`;
-    poiPinsBtn.classList.toggle('active', state.poiPinsVisible);
-  });
-  document.querySelectorAll('.nav-preset').forEach(btn => {
-    btn.addEventListener('click', () => {
-      navModal.classList.add('hidden');
-      fetchOsrmRoute({ name: btn.dataset.name, lat: parseFloat(btn.dataset.lat), lon: parseFloat(btn.dataset.lon) }, true);
-    });
-  });
-  document.querySelectorAll('.poi-filter').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.poi-filter').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.poiFilter = btn.dataset.kind;
-      renderPoiList();
-    });
-  });
-
-  async function runAddressSearch() {
-    const raw = document.getElementById('nav-query').value.trim();
-    if (!raw) return;
-    const resultsEl = document.getElementById('nav-results');
-    const coordMatch = raw.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
-    if (coordMatch) {
-      navModal.classList.add('hidden');
-      fetchOsrmRoute({ name: `${coordMatch[1]}, ${coordMatch[2]}`, lat: parseFloat(coordMatch[1]), lon: parseFloat(coordMatch[2]) }, true);
-      return;
-    }
-    resultsEl.innerHTML = '<div class="nav-item"><span>Searching...</span></div>';
-    try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(raw)}`);
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`;
+      const res = await fetch(url);
       const list = await res.json();
-      resultsEl.innerHTML = '';
-      if (!list.length) { resultsEl.innerHTML = '<div class="nav-item"><span>No matches found</span></div>'; return; }
-      list.forEach(item => {
-        const row = document.createElement('div');
-        row.className = 'nav-item';
-        const shortName = item.display_name.split(',').slice(0, 2).join(',');
-        row.innerHTML = `<span>${shortName}</span><span>ROUTE</span>`;
-        row.addEventListener('click', () => {
-          navModal.classList.add('hidden');
-          fetchOsrmRoute({ name: shortName, lat: parseFloat(item.lat), lon: parseFloat(item.lon) }, true);
-        });
-        resultsEl.appendChild(row);
-      });
-    } catch (_) {
-      resultsEl.innerHTML = '<div class="nav-item"><span>Search failed</span></div>';
+      if (!list.length) {
+        log('Address not found: ' + q);
+        return;
+      }
+      await routeTo(Number(list[0].lat), Number(list[0].lon), list[0].display_name.split(',')[0]);
+    } catch (e) {
+      log('Geocode err: ' + e.message);
     }
   }
-  document.getElementById('btn-nav-search').addEventListener('click', runAddressSearch);
-  let searchDebounce = null;
-  document.getElementById('nav-query').addEventListener('input', () => {
-    clearTimeout(searchDebounce);
-    searchDebounce = setTimeout(runAddressSearch, 550);
+
+  async function scanAmenities() {
+    const r = 1800;
+    const query = `[out:json][timeout:10];(node["amenity"~"fuel|restaurant|fast_food|parking"](around:${r},${state.lat},${state.lon}););out body 24;`;
+    try {
+      const res = await fetch('https://overpass-api.de/api/interpreter', {
+        method: 'POST',
+        body: 'data=' + encodeURIComponent(query)
+      });
+      const data = await res.json();
+      state.amenities = (data.elements || []).map((el) => ({
+        id: el.id,
+        lat: el.lat,
+        lon: el.lon,
+        type: el.tags?.amenity || 'poi',
+        name: el.tags?.name || (el.tags?.amenity || 'Amenity').toUpperCase()
+      }));
+      renderAmenityList();
+      log(`Overpass found ${state.amenities.length} amenities`);
+    } catch (e) {
+      log('Overpass err: ' + e.message);
+    }
+  }
+
+  function renderAmenityList() {
+    const list = $('amenity-list');
+    list.innerHTML = '';
+    for (const poi of state.amenities.slice(0, 12)) {
+      const btn = document.createElement('button');
+      btn.className = 'chip';
+      btn.textContent = `${poi.type.toUpperCase()}: ${poi.name}`;
+      btn.addEventListener('click', () => {
+        showAmenityPopup(poi);
+        routeTo(poi.lat, poi.lon, poi.name);
+        closeNavModal();
+      });
+      list.appendChild(btn);
+    }
+  }
+
+  function showAmenityPopup(poi) {
+    state.selectedAmenity = poi;
+    const distMi = (haversineMeters(state.lat, state.lon, poi.lat, poi.lon) / 1609.34).toFixed(2);
+    const popup = $('amenity-popup');
+    popup.innerHTML = `<strong>${poi.type.toUpperCase()}</strong> · ${poi.name}<br><span style="color:var(--muted)">${distMi} mi away · Tap NAV to reroute</span>`;
+    popup.classList.add('show');
+  }
+
+  /* =========================================================================
+     MODAL & DRAWER CONTROLS
+     ========================================================================= */
+  function openNavModal() { $('nav-modal').classList.add('open'); }
+  function closeNavModal() { $('nav-modal').classList.remove('open'); }
+
+  $('btn-top-nav').addEventListener('click', openNavModal);
+  $('btn-map-nav').addEventListener('click', openNavModal);
+  $('btn-close-modal').addEventListener('click', closeNavModal);
+  $('btn-go').addEventListener('click', () => {
+    geocodeAndRoute($('nav-query').value);
+    closeNavModal();
+  });
+  $('btn-scan-poi').addEventListener('click', scanAmenities);
+  $('btn-amenities').addEventListener('click', () => {
+    openNavModal();
+    scanAmenities();
+  });
+  $('btn-clear-route').addEventListener('click', () => {
+    state.routeCoords = [];
+    state.routeSteps = [];
+    advanceRouteStep();
+    closeNavModal();
   });
 
-  // Gestures on #center-panel (distinguishing tap from drag/swipe/pinch)
-  const centerPanel = document.getElementById('center-panel');
-  let gesture = { active: false, moved: false, startX: 0, startY: 0, pinchDist: 0, pinchZoom: 15.2, lastTapAt: 0, suppressClickUntil: 0 };
-  const touchDist = (a, b) => Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+  document.querySelectorAll('.chip[data-dest]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const [lat, lon] = el.dataset.dest.split(',').map(Number);
+      routeTo(lat, lon, el.dataset.label);
+      closeNavModal();
+    });
+  });
+
+  $('btn-log').addEventListener('click', () => $('drawer').classList.toggle('open'));
+  $('btn-close-drawer').addEventListener('click', () => $('drawer').classList.remove('open'));
+  $('btn-clear-log').addEventListener('click', () => { $('log-output').textContent = ''; });
+
+  $('btn-demo').addEventListener('click', () => {
+    state.demo = !state.demo;
+    $('btn-demo').textContent = state.demo ? 'DEMO: ON' : 'DEMO: OFF';
+    $('btn-demo').classList.toggle('cobalt', state.demo);
+  });
+  $('btn-demo').classList.toggle('cobalt', state.demo);
+  $('btn-zoom-out').addEventListener('click', () => { state.mapZoom = Math.max(12, state.mapZoom - 0.6); });
+  $('btn-recenter').addEventListener('click', () => { state.follow = true; });
+
+  /* =========================================================================
+     TOUCH GESTURES ON CENTER MAP PANEL (TAP-TO-MENU, PINCH, DOUBLE-TAP, SWIPE)
+     ========================================================================= */
+  const centerPanel = $('center-panel');
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchStartTime = 0;
+  let lastTapTime = 0;
+  let pinchStartDist = 0;
+  let pinchStartZoom = state.mapZoom;
 
   centerPanel.addEventListener('touchstart', (e) => {
-    if (e.target.closest('.map-controls') || e.target.closest('#nav-banner')) return;
     if (e.touches.length === 2) {
-      gesture.active = true; gesture.moved = true;
-      gesture.pinchDist = touchDist(e.touches[0], e.touches[1]);
-      gesture.pinchZoom = state.targetZoom;
-      state.autoZoom = false; zoomAutoBtn.classList.remove('active');
-    } else if (e.touches.length === 1) {
-      gesture.active = true; gesture.moved = false;
-      gesture.startX = e.touches[0].clientX;
-      gesture.startY = e.touches[0].clientY;
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      pinchStartDist = Math.hypot(dx, dy);
+      pinchStartZoom = state.mapZoom;
+      return;
     }
+    const t = e.touches[0];
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+    touchStartTime = Date.now();
   }, { passive: true });
 
   centerPanel.addEventListener('touchmove', (e) => {
-    if (!gesture.active) return;
-    if (e.touches.length === 2 && gesture.pinchDist > 0) {
-      const ratio = touchDist(e.touches[0], e.touches[1]) / gesture.pinchDist;
-      state.targetZoom = Math.max(12, Math.min(18, gesture.pinchZoom + Math.log2(ratio)));
-      gesture.moved = true;
-    } else if (e.touches.length === 1) {
-      const dx = e.touches[0].clientX - gesture.startX;
-      const dy = e.touches[0].clientY - gesture.startY;
-      if (Math.hypot(dx, dy) > 16) gesture.moved = true;
+    if (e.touches.length === 2 && pinchStartDist > 0) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.hypot(dx, dy);
+      state.mapZoom = Math.max(12, Math.min(18, pinchStartZoom + Math.log2(dist / pinchStartDist)));
     }
   }, { passive: true });
 
   centerPanel.addEventListener('touchend', (e) => {
-    if (e.target.closest('.map-controls') || e.target.closest('#nav-banner') || !gesture.active) return;
-    gesture.suppressClickUntil = Date.now() + 450;
-    const endX = e.changedTouches?.[0]?.clientX ?? gesture.startX;
-    const dx = endX - gesture.startX;
-    const now = Date.now();
-    if (gesture.moved && e.touches.length === 0 && Math.abs(dx) > 70) {
-      if (state.nav.active && state.nav.steps.length) {
-        state.nav.stepOffset = dx < 0
-          ? Math.min(state.nav.steps.length - 1 - state.nav.stepIndex, state.nav.stepOffset + 1)
-          : Math.max(-state.nav.stepIndex, state.nav.stepOffset - 1);
-        showToast(dx < 0 ? 'Next turn preview' : 'Previous turn preview');
-      } else {
-        state.nav.overview = !state.nav.overview;
-        showToast(state.nav.overview ? 'Overview' : 'Follow-Along');
-      }
-    } else if (!gesture.moved && e.touches.length === 0) {
-      if (now - gesture.lastTapAt < 300) {
-        state.autoZoom = false; zoomAutoBtn.classList.remove('active');
-        state.targetZoom = state.targetZoom >= 16.5 ? 14.2 : Math.min(18, state.targetZoom + 1.2);
-        showToast(`Zoom ${state.targetZoom.toFixed(1)}`);
-      } else {
-        openNavModal();
-      }
-      gesture.lastTapAt = now;
-    }
-    if (e.touches.length === 0) gesture.active = false;
-  });
-
-  mapCanvas.addEventListener('click', (e) => {
-    if (Date.now() < gesture.suppressClickUntil) return;
-    if (e.detail === 1) openNavModal();
-  });
-
-  // 0-70 MPH 1st-4th Gear Freeway Merge Demo
-  const demoBtn = document.getElementById('btn-demo');
-  const MERGE_TOTAL_S = 13.5;
-  const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
-
-  function stepDemoSweep() {
-    if (!state.demoActive) return;
-    const t = (Date.now() - state.demoStartedAt) / 1000;
-    if (t >= MERGE_TOTAL_S) {
-      state.demoActive = false;
-      demoBtn.classList.remove('active');
-      demoBtn.textContent = 'DEMO';
-      showToast('Merge demo complete');
+    if (e.target.closest('button')) return;
+    if (pinchStartDist > 0) {
+      pinchStartDist = 0;
       return;
     }
-    let rpm, speed, thr, load;
-    if (t < 1.4) { rpm = 720 + Math.sin(t * 14) * 18; speed = 0; thr = 1; load = 18; }
-    else if (t < 2.0) { const k = (t - 1.4) / 0.6; rpm = lerp(1650, 2600, k); speed = lerp(0, 10, k); thr = lerp(22, 68, k); load = lerp(35, 78, k); }
-    else if (t < 4.0) { const k = (t - 2.0) / 2.0; rpm = lerp(2600, 5850, k); speed = lerp(10, 28, k); thr = lerp(68, 76, k); load = lerp(78, 88, k); }
-    else if (t < 4.35) { const k = (t - 4.0) / 0.35; rpm = lerp(5850, 3550, k); speed = lerp(28, 27.5, k); thr = 10; load = 22; }
-    else if (t < 6.6) { const k = (t - 4.35) / 2.25; rpm = lerp(3550, 5600, k); speed = lerp(27.5, 48, k); thr = lerp(70, 78, k); load = lerp(80, 89, k); }
-    else if (t < 6.95) { const k = (t - 6.6) / 0.35; rpm = lerp(5600, 3900, k); speed = lerp(48, 47.5, k); thr = 10; load = 21; }
-    else if (t < 9.2) { const k = (t - 6.95) / 2.25; rpm = lerp(3900, 5200, k); speed = lerp(47.5, 63, k); thr = lerp(66, 72, k); load = lerp(76, 84, k); }
-    else if (t < 9.55) { const k = (t - 9.2) / 0.35; rpm = lerp(5200, 4150, k); speed = lerp(63, 62.5, k); thr = 10; load = 20; }
-    else if (t < 11.4) { const k = (t - 9.55) / 1.85; rpm = lerp(4150, 4650, k); speed = lerp(62.5, 70, k); thr = lerp(56, 62, k); load = lerp(68, 74, k); }
-    else { const k = (t - 11.4) / 2.1; rpm = lerp(4650, 3850, k); speed = 70; thr = lerp(42, 22, k); load = lerp(52, 34, k); }
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchStartX;
+    const dy = t.clientY - touchStartY;
+    const dt = Date.now() - touchStartTime;
 
-    state.rpm = rpm;
-    state.speedMph = Math.round(speed);
-    state.throttle = thr;
-    state.load = load;
-    state.speedLimitMph = 65;
-    state.coolantF = lerp(192, 198, t / MERGE_TOTAL_S);
-    state.oilF = lerp(170, 182, t / MERGE_TOTAL_S);
-    state.iatF = lerp(68, 61, t / MERGE_TOTAL_S);
-    state.ambientF = 52;
-    state.voltage = 14.1;
-    state.lastObdAt = Date.now();
+    if (Math.abs(dx) > 65 && dt < 450) {
+      state.follow = true;
+      log(dx > 0 ? 'Swipe right: recentered' : 'Swipe left: next step');
+      if (dx < 0 && state.routeSteps.length > 1) {
+        state.stepIdx = Math.min(state.routeSteps.length - 1, state.stepIdx + 1);
+        advanceRouteStep();
+      }
+      return;
+    }
 
-    if (!state.nav.active && !state.nav.rerouting && state.nav.lastRouteAt === 0) {
-      fetchOsrmRoute({ name: 'Ogden Canyon', lat: 41.2469, lon: -111.8255 });
-    }
-    const prevLat = state.lat, prevLon = state.lon;
-    if (state.nav.coords.length > 1 && speed > 1) {
-      const [tLon, tLat] = state.nav.coords[Math.min(1, state.nav.coords.length - 1)];
-      const stepFrac = Math.min(0.25, (speed * 0.44704 * 0.18) / Math.max(1, haversineMeters(prevLat, prevLon, tLat, tLon)));
-      state.lat = prevLat + (tLat - prevLat) * stepFrac;
-      state.lon = prevLon + (tLon - prevLon) * stepFrac;
-    } else {
-      state.lat += (speed * 0.44704 * 0.18) / 111320;
-    }
-    if (speed > 3) {
-      const dLat = state.lat - prevLat;
-      const dLon = (state.lon - prevLon) * Math.cos(state.lat * Math.PI / 180);
-      state.headingDeg = (Math.atan2(dLon, dLat) * 180 / Math.PI + 360) % 360;
-    }
-    pushTrackPoint(state.lat, state.lon);
-  }
-
-  demoBtn.addEventListener('click', () => {
-    state.demoActive = !state.demoActive;
-    if (state.demoActive) {
-      state.demoStartedAt = Date.now();
-      demoBtn.classList.add('active');
-      demoBtn.textContent = 'STOP';
-      showToast('0–70 MPH BK2 Merge Demo');
-    } else {
-      demoBtn.classList.remove('active');
-      demoBtn.textContent = 'DEMO';
-      showToast('Demo stopped');
+    if (Math.hypot(dx, dy) < 14 && dt < 320) {
+      const now = Date.now();
+      if (now - lastTapTime < 300) {
+        state.mapZoom = Math.min(18, state.mapZoom + 1.0);
+        lastTapTime = 0;
+      } else {
+        lastTapTime = now;
+        openNavModal();
+      }
     }
   });
 
-  // Custom 360-shaded silver 2013 Hyundai Genesis Coupe 380GT BK2 overhead vehicle marker
-  function drawBk2CoupeMarker(ctx, x, y, dpr, stale) {
-    ctx.save();
-    ctx.translate(x, y);
+  /* =========================================================================
+     CANVAS RENDERER (TILES + ROUTE + AMENITIES + 360-SHADED BK2 COUPE)
+     ========================================================================= */
+  const canvas = $('map-canvas');
+  const ctx = canvas.getContext('2d');
 
-    // Subtle cobalt underglow & dual headlight beams
-    const beamGrad = ctx.createLinearGradient(0, -14 * dpr, 0, -68 * dpr);
-    beamGrad.addColorStop(0, 'rgba(142, 197, 255, 0.28)');
-    beamGrad.addColorStop(1, 'rgba(43, 127, 255, 0)');
-    ctx.fillStyle = beamGrad;
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = centerPanel.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function drawBk2CoupeMarker(cx, cy) {
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Subtle cobalt ground glow beneath the coupe
+    const glow = ctx.createRadialGradient(0, 0, 6, 0, 0, 48);
+    glow.addColorStop(0, 'rgba(59, 130, 246, 0.36)');
+    glow.addColorStop(1, 'rgba(59, 130, 246, 0)');
+    ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.moveTo(-12 * dpr, -16 * dpr);
-    ctx.lineTo(-34 * dpr, -68 * dpr);
-    ctx.lineTo(34 * dpr, -68 * dpr);
-    ctx.lineTo(12 * dpr, -16 * dpr);
-    ctx.closePath();
+    ctx.arc(0, 0, 48, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.shadowColor = stale ? 'rgba(245, 158, 11, 0.55)' : 'rgba(43, 127, 255, 0.65)';
-    ctx.shadowBlur = 14 * dpr;
+    // Soft tire contact shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+    ctx.beginPath();
+    ctx.roundRect(-19, -31, 38, 66, 12);
+    ctx.fill();
 
-    // Coupe silhouette (nose pointing UP in heading-up space)
-    const bodyGrad = ctx.createLinearGradient(-18 * dpr, -30 * dpr, 18 * dpr, 30 * dpr);
-    bodyGrad.addColorStop(0, '#eef5ff');
-    bodyGrad.addColorStop(0.45, '#b8c7dc');
-    bodyGrad.addColorStop(1, '#5a6d8a');
+    // Black front lip splitter (matches BK2 front lip)
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = 'rgba(125, 211, 252, 0.35)';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(-14, -33);
+    ctx.quadraticCurveTo(0, -37, 14, -33);
+    ctx.lineTo(15, -28);
+    ctx.lineTo(-15, -28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Main silver metallic BK2 coupe body silhouette
+    const bodyGrad = ctx.createLinearGradient(-17, -34, 17, 33);
+    bodyGrad.addColorStop(0, '#f1f5f9');
+    bodyGrad.addColorStop(0.45, '#b8c4d4');
+    bodyGrad.addColorStop(1, '#5d6b80');
 
     ctx.fillStyle = bodyGrad;
-    ctx.strokeStyle = '#0b1930';
-    ctx.lineWidth = 1.6 * dpr;
+    ctx.strokeStyle = '#7dd3fc';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(0, -32 * dpr);
-    ctx.bezierCurveTo(13 * dpr, -29 * dpr, 17 * dpr, -16 * dpr, 17 * dpr, 0);
-    ctx.lineTo(16.5 * dpr, 22 * dpr);
-    ctx.quadraticCurveTo(15 * dpr, 31 * dpr, 0, 31 * dpr);
-    ctx.quadraticCurveTo(-15 * dpr, 31 * dpr, -16.5 * dpr, 22 * dpr);
-    ctx.lineTo(-17 * dpr, 0);
-    ctx.bezierCurveTo(-17 * dpr, -16 * dpr, -13 * dpr, -29 * dpr, 0, -32 * dpr);
+    ctx.moveTo(0, -34);
+    ctx.quadraticCurveTo(16, -27, 17, -8);
+    ctx.lineTo(17, 21);
+    ctx.quadraticCurveTo(15, 31, 0, 32);
+    ctx.quadraticCurveTo(-15, 31, -17, 21);
+    ctx.lineTo(-17, -8);
+    ctx.quadraticCurveTo(-16, -27, 0, -34);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.shadowBlur = 0;
 
-    // Spaced-hood / intake vent cue
-    ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
-    ctx.lineWidth = 1 * dpr;
+    // Champagne-silver center grille bumper panel & red upper grille accent
+    ctx.fillStyle = '#b9ad97';
     ctx.beginPath();
-    ctx.moveTo(-7 * dpr, -24 * dpr);
-    ctx.lineTo(-5 * dpr, -12 * dpr);
-    ctx.moveTo(7 * dpr, -24 * dpr);
-    ctx.lineTo(5 * dpr, -12 * dpr);
-    ctx.stroke();
+    ctx.roundRect(-8, -32, 16, 4, 1.5);
+    ctx.fill();
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(-7, -33.2, 14, 1.3);
 
-    // Fastback greenhouse / dark glass cabin
-    ctx.fillStyle = '#0b172c';
+    // Sculpted BK2 hood contour & dual dark hood vents
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
     ctx.beginPath();
-    ctx.moveTo(-11 * dpr, -8 * dpr);
-    ctx.lineTo(11 * dpr, -8 * dpr);
-    ctx.lineTo(12.5 * dpr, 15 * dpr);
-    ctx.quadraticCurveTo(0, 23 * dpr, -12.5 * dpr, 15 * dpr);
+    ctx.moveTo(-9, -22);
+    ctx.lineTo(-4.5, -23.5);
+    ctx.lineTo(-5.5, -18.5);
+    ctx.lineTo(-8.5, -18.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(9, -22);
+    ctx.lineTo(4.5, -23.5);
+    ctx.lineTo(5.5, -18.5);
+    ctx.lineTo(8.5, -18.5);
     ctx.closePath();
     ctx.fill();
 
-    // Roof specular highlight
-    ctx.fillStyle = 'rgba(226, 239, 255, 0.24)';
+    // Fastback greenhouse (windshield -> side glass -> tapered rear window)
+    ctx.fillStyle = '#09111f';
     ctx.beginPath();
-    ctx.roundRect(-7 * dpr, -2 * dpr, 14 * dpr, 14 * dpr, 5 * dpr);
+    ctx.moveTo(-12.5, -11);
+    ctx.quadraticCurveTo(0, -16.5, 12.5, -11); // Curved front windshield header
+    ctx.lineTo(13, 6);
+    ctx.quadraticCurveTo(11, 20, 0, 22);     // Tapered BK2 fastback rear glass
+    ctx.quadraticCurveTo(-11, 20, -13, 6);
+    ctx.closePath();
     ctx.fill();
 
-    // Headlights & red taillights
-    ctx.fillStyle = '#bae6fd';
-    ctx.fillRect(-13 * dpr, -26 * dpr, 5 * dpr, 3 * dpr);
-    ctx.fillRect(8 * dpr, -26 * dpr, 5 * dpr, 3 * dpr);
-    ctx.fillStyle = '#ef4444';
-    ctx.fillRect(-13 * dpr, 26 * dpr, 6 * dpr, 2.5 * dpr);
-    ctx.fillRect(7 * dpr, 26 * dpr, 6 * dpr, 2.5 * dpr);
+    // Subtle glass reflection across front windshield
+    const glassGrad = ctx.createLinearGradient(-10, -14, 10, -4);
+    glassGrad.addColorStop(0, 'rgba(125, 211, 252, 0.22)');
+    glassGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.04)');
+    glassGrad.addColorStop(1, 'rgba(125, 211, 252, 0.14)');
+    ctx.fillStyle = glassGrad;
+    ctx.beginPath();
+    ctx.moveTo(-11, -10.5);
+    ctx.quadraticCurveTo(0, -15, 11, -10.5);
+    ctx.lineTo(8.5, -5.5);
+    ctx.quadraticCurveTo(0, -8.5, -8.5, -5.5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Color-matched silver roof panel tapered to the cabin pillars
+    const roofGrad = ctx.createLinearGradient(-9, -6, 9, 12);
+    roofGrad.addColorStop(0, '#e2e8f0');
+    roofGrad.addColorStop(0.5, '#b8c4d4');
+    roofGrad.addColorStop(1, '#7a8a9e');
+    ctx.fillStyle = roofGrad;
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(-9.2, -5.5);
+    ctx.quadraticCurveTo(0, -7.8, 9.2, -5.5);
+    ctx.lineTo(8.2, 9.5);
+    ctx.quadraticCurveTo(0, 11.2, -8.2, 9.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Flush-mounted tinted sunroof centered inside the roof panel
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.roundRect(-6.8, -3.8, 13.6, 7.6, 2.2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Shark-fin roof antenna at rear edge of roof
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.moveTo(0, 7.2);
+    ctx.lineTo(1.3, 10.6);
+    ctx.lineTo(-1.3, 10.6);
+    ctx.closePath();
+    ctx.fill();
+
+    // Silver side mirrors
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.ellipse(-18.5, -10, 2.2, 3.6, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(18.5, -10, 2.2, 3.6, -0.25, 0, Math.PI * 2);
+    ctx.fill();
+
+    // BK2 Track-style rear wing spoiler
+    ctx.fillStyle = '#e2e8f0';
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.roundRect(-15.5, 23, 31, 4.5, 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Front headlight glow accents
+    ctx.fillStyle = 'rgba(186, 230, 253, 0.92)';
+    ctx.beginPath();
+    ctx.ellipse(-10.5, -28.5, 3.6, 1.8, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(10.5, -28.5, 3.6, 1.8, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle red tail light accents
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.82)';
+    ctx.fillRect(-13, 28.5, 6, 1.8);
+    ctx.fillRect(7, 28.5, 6, 1.8);
 
     ctx.restore();
   }
 
-  const isRpmEco = (rpm) => typeof rpm === 'number' && rpm >= 2100 && rpm <= 2600;
-
-  function renderTelemetry() {
-    stepDemoSweep();
-    updateNavProgress();
-
-    const now = Date.now();
-    const obdFresh = state.lastObdAt && (now - state.lastObdAt < 3500);
-    document.getElementById('obd-fresh').textContent = obdFresh ? 'LIVE' : 'NO OBD';
-
-    // RPM
-    const rpmCard = document.getElementById('card-rpm');
-    const ecoBadge = document.getElementById('badge-eco');
-    const rpmZoneEl = document.getElementById('rpm-zone-label');
-    const rpmValEl = document.getElementById('val-rpm');
-    const rpmBarEl = document.getElementById('bar-rpm');
-    const ecoActive = isRpmEco(state.rpm);
-    rpmCard.classList.toggle('rpm-eco-active', ecoActive);
-    ecoBadge.classList.toggle('active', ecoActive);
-
-    if (typeof state.rpm === 'number') {
-      rpmValEl.textContent = Math.round(state.rpm);
-      const pct = Math.max(0, Math.min(100, (state.rpm / 7000) * 100));
-      rpmBarEl.style.width = `${pct}%`;
-      let zone = 'SAFE', color = 'var(--safe)', ledCls = 'on-safe';
-      if (state.rpm >= 5000) { zone = 'REDLINE'; color = 'var(--danger)'; ledCls = 'on-danger'; }
-      else if (state.rpm >= 4000) { zone = 'WARNING'; color = 'var(--warn)'; ledCls = 'on-warn'; }
-      else if (ecoActive) { color = 'var(--eco)'; ledCls = 'on-eco'; }
-      rpmZoneEl.textContent = zone;
-      rpmBarEl.style.background = color;
-      const lit = Math.round((pct / 100) * leds.length);
-      leds.forEach((s, i) => { s.className = i < lit ? ledCls : ''; });
-    } else {
-      rpmValEl.textContent = '----';
-      rpmBarEl.style.width = '0%';
-      rpmZoneEl.textContent = 'SAFE';
-      leds.forEach(s => s.className = '');
+  function renderHud() {
+    if (state.demo && !state.bleConnected) {
+      const t = performance.now() * 0.001;
+      state.rpm = Math.round(1800 + Math.sin(t * 0.9) * 950);
+      state.speedMph = Math.round(38 + Math.sin(t * 0.5) * 18);
+      state.tps = Math.round(24 + Math.sin(t * 1.1) * 16);
+      state.heading = (state.heading + 0.12) % 360;
     }
 
-    // Throttle
-    const thrVal = document.getElementById('val-thr');
-    const thrBar = document.getElementById('bar-thr');
-    const thrZone = document.getElementById('thr-zone');
-    if (typeof state.throttle === 'number') {
-      const t = Math.round(state.throttle);
-      thrVal.textContent = t;
-      thrBar.style.width = `${Math.min(100, t)}%`;
-      if (t >= 80) { thrZone.textContent = 'WOT'; thrBar.style.background = 'var(--danger)'; }
-      else if (t >= 45) { thrZone.textContent = 'LOAD'; thrBar.style.background = 'var(--warn)'; }
-      else { thrZone.textContent = 'ECO'; thrBar.style.background = 'var(--eco)'; }
-    } else {
-      thrVal.textContent = '--';
-      thrBar.style.width = '0%';
-    }
+    $('val-speed').textContent = state.speedMph;
+    $('val-rpm').textContent = state.rpm;
+    $('val-tps').textContent = state.tps;
+    $('val-iat').textContent = `${state.iatF}°`;
+    $('val-amb').textContent = `${state.ambF}°`;
+    $('val-volt').textContent = state.volt.toFixed(1);
+    $('heading-readout').textContent = `${String(Math.round(state.heading)).padStart(3, '0')}°`;
+    $('bar-rpm').style.width = `${Math.min(100, (state.rpm / 7000) * 100)}%`;
+    $('bar-tps').style.width = `${Math.min(100, state.tps)}%`;
 
-    // Thermals + Oil Warmup (< 175°F)
-    document.getElementById('val-coolant').textContent = typeof state.coolantF === 'number' ? Math.round(state.coolantF) : '--';
-    const warmupEl = document.getElementById('pill-warmup');
-    if (typeof state.oilF === 'number') {
-      document.getElementById('val-oil').textContent = Math.round(state.oilF);
-      warmupEl.classList.toggle('hidden', state.oilF >= 175);
-    } else {
-      document.getElementById('val-oil').textContent = '--';
-      warmupEl.classList.add('hidden');
-    }
-
-    document.getElementById('val-volt').textContent = typeof state.voltage === 'number' ? state.voltage.toFixed(1) : '--.-';
-    document.getElementById('val-iat').textContent = typeof state.iatF === 'number' ? `${Math.round(state.iatF)} °F` : '-- °F';
-    document.getElementById('val-amb').textContent = typeof state.ambientF === 'number' ? `${Math.round(state.ambientF)} °F` : '-- °F';
-
-    // GPS staleness & coords
-    const gpsStale = (!state.demoActive) && (state.gpsError || !state.lastGpsAt || (now - state.lastGpsAt > 12000));
-    const gpsPill = document.getElementById('pill-gps');
-    const mutcd = document.getElementById('mutcd-sign');
-    gpsPill.textContent = state.demoActive ? 'GPS: DEMO' : (gpsStale ? 'GPS: STALE' : 'GPS: LOCK');
-    gpsPill.className = state.demoActive ? 'pill ok' : (gpsStale ? 'pill stale' : 'pill ok');
-    mutcd.classList.toggle('stale', gpsStale && !state.demoActive);
-    document.getElementById('val-limit').textContent = state.speedLimitMph != null ? state.speedLimitMph : '--';
-    document.getElementById('gps-coords').textContent = `${state.lat.toFixed(4)}, ${state.lon.toFixed(4)}`;
-
-    // Speed vs Limit coloration
-    const spdEl = document.getElementById('val-speed');
-    spdEl.classList.remove('z-warn', 'z-danger', 'z-flash');
-    if (typeof state.speedMph === 'number') {
-      spdEl.textContent = state.speedMph;
-      if (typeof state.speedLimitMph === 'number') {
-        const over = state.speedMph - state.speedLimitMph;
-        if (over >= 10) spdEl.classList.add('z-flash');
-        else if (over >= 6) spdEl.classList.add('z-danger');
-        else if (over >= 3) spdEl.classList.add('z-warn');
-      }
-    } else {
-      spdEl.textContent = '--';
-    }
-
-    // Media
-    const mediaFresh = state.lastMediaAt && (now - state.lastMediaAt < 12000);
-    const mediaPill = document.getElementById('pill-media');
-    mediaPill.textContent = mediaFresh ? 'LIVE' : 'IDLE';
-    mediaPill.className = mediaFresh ? 'pill ok' : 'pill stale';
-    document.getElementById('media-title').textContent = mediaFresh ? state.mediaTitle : 'Waiting for media session';
-
-    // Speed-adaptive auto-zoom
-    if (state.autoZoom) {
-      const spd = state.speedMph || 0;
-      if (spd <= 15) state.targetZoom = 16.8;
-      else if (spd <= 35) state.targetZoom = 15.8;
-      else if (spd <= 55) state.targetZoom = 14.8;
-      else state.targetZoom = 13.8;
-    }
-    state.mapZoom += (state.targetZoom - state.mapZoom) * 0.14;
-
-    // Map rendering (CartoDB dark_all + LRU + Cache Storage + radar fallback; NO API key banner)
-    const w = mapCanvas.width, h = mapCanvas.height;
-    mctx.clearRect(0, 0, w, h);
-    mctx.fillStyle = '#07142b';
-    mctx.fillRect(0, 0, w, h);
-
-    const zInt = Math.max(12, Math.min(18, Math.round(state.mapZoom)));
-    const scale = Math.pow(2, state.mapZoom - zInt);
-    const tilePx = 256 * devicePixelRatio * scale;
+    const rect = centerPanel.getBoundingClientRect();
+    const w = rect.width;
+    const h = rect.height;
     const cx = w / 2;
-    const cy = h * 0.62;
+    const cy = h * 0.58;
 
-    const lon2tileX = (lon, zoom) => ((lon + 180) / 360) * Math.pow(2, zoom);
-    const lat2tileY = (lat, zoom) => {
-      const r = lat * Math.PI / 180;
-      return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * Math.pow(2, zoom);
-    };
+    ctx.fillStyle = '#060a11';
+    ctx.fillRect(0, 0, w, h);
 
-    function getTile(tx, ty, zoom) {
-      const maxT = Math.pow(2, zoom);
-      const wx = ((tx % maxT) + maxT) % maxT;
-      if (ty < 0 || ty >= maxT) return null;
-      const key = `${zoom}/${wx}/${ty}`;
-      if (state.tileLru.has(key)) {
-        const entry = state.tileLru.get(key);
-        state.tileLru.delete(key);
-        state.tileLru.set(key, entry);
-        return entry;
-      }
-      if (state.tileInflight.has(key)) return null;
-      state.tileInflight.add(key);
+    const z = Math.round(state.mapZoom);
+    const tileSize = 256;
+    const centerTile = lonLatToTile(state.lon, state.lat, z);
 
-      const url = `https://a.basemaps.cartocdn.com/dark_all/${zoom}/${wx}/${ty}.png`;
-      (async () => {
-        try {
-          let blob = null;
-          if (location.protocol !== 'file:' && 'caches' in window) {
-            const cache = await caches.open(state.tileCacheName);
-            const cached = await cache.match(url);
-            if (cached) blob = await cached.blob();
-            else if (navigator.onLine !== false) {
-              const resp = await fetch(url, { mode: 'cors' });
-              if (resp.ok) { await cache.put(url, resp.clone()); blob = await resp.blob(); }
-            }
-          } else if (navigator.onLine !== false) {
-            const resp = await fetch(url, { mode: 'cors' });
-            if (resp.ok) blob = await resp.blob();
-          }
-          if (blob) {
-            const bitmap = await createImageBitmap(blob);
-            state.tileLru.set(key, { img: bitmap, ready: true });
-            if (state.tileLru.size > 120) {
-              const oldestKey = state.tileLru.keys().next().value;
-              const oldest = state.tileLru.get(oldestKey);
-              if (oldest?.img?.close) oldest.img.close();
-              state.tileLru.delete(oldestKey);
-            }
-          } else {
-            state.tileLru.set(key, { img: null, ready: false });
-          }
-        } catch (_) {
-          state.tileLru.set(key, { img: null, ready: false });
-        } finally {
-          state.tileInflight.delete(key);
-        }
-      })();
-      return null;
-    }
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate((-state.heading * Math.PI) / 180);
 
-    const headingRad = (state.headingDeg * Math.PI) / 180;
-    const fx = lon2tileX(state.lon, zInt);
-    const fy = lat2tileY(state.lat, zInt);
-    const radiusTiles = Math.ceil(Math.max(w, h) / Math.max(1, tilePx)) + 2;
-
-    mctx.save();
-    mctx.translate(cx, cy);
-    mctx.rotate(-headingRad);
-
-    let drewAnyTile = false;
-    for (let dy = -radiusTiles; dy <= radiusTiles; dy++) {
-      for (let dx = -radiusTiles; dx <= radiusTiles; dx++) {
-        const tx = Math.floor(fx) + dx;
-        const ty = Math.floor(fy) + dy;
-        const px = (tx - fx) * tilePx;
-        const py = (ty - fy) * tilePx;
-        const tile = getTile(tx, ty, zInt);
-        if (tile && tile.ready && tile.img) {
-          mctx.drawImage(tile.img, px, py, tilePx + 1, tilePx + 1);
-          drewAnyTile = true;
+    const radiusTiles = Math.ceil(Math.hypot(w, h) / tileSize) + 1;
+    for (let dx = -radiusTiles; dx <= radiusTiles; dx++) {
+      for (let dy = -radiusTiles; dy <= radiusTiles; dy++) {
+        const tx = Math.floor(centerTile.x) + dx;
+        const ty = Math.floor(centerTile.y) + dy;
+        const entry = getTile(tx, ty, z);
+        const px = (tx - centerTile.x) * tileSize;
+        const py = (ty - centerTile.y) * tileSize;
+        if (entry?.ready && entry.img) {
+          ctx.drawImage(entry.img, px, py, tileSize + 0.5, tileSize + 0.5);
+        } else {
+          ctx.strokeStyle = 'rgba(59, 130, 246, 0.08)';
+          ctx.strokeRect(px, py, tileSize, tileSize);
         }
       }
-    }
-
-    if (drewAnyTile) {
-      mctx.fillStyle = 'rgba(13, 46, 108, 0.22)';
-      mctx.fillRect(-w, -h, w * 2, h * 2);
-    } else {
-      mctx.strokeStyle = 'rgba(59, 130, 246, 0.16)';
-      mctx.lineWidth = 1;
-      const step = 44 * devicePixelRatio;
-      for (let x = -w; x < w; x += step) { mctx.beginPath(); mctx.moveTo(x, -h); mctx.lineTo(x, h); mctx.stroke(); }
-      for (let y = -h; y < h; y += step) { mctx.beginPath(); mctx.moveTo(-w, y); mctx.lineTo(w, y); mctx.stroke(); }
-    }
-
-    // Breadcrumb trail
-    if (state.trackPoints.length > 1) {
-      mctx.beginPath();
-      state.trackPoints.forEach((pt, idx) => {
-        const px = (lon2tileX(pt.lon, zInt) - fx) * tilePx;
-        const py = (lat2tileY(pt.lat, zInt) - fy) * tilePx;
-        if (idx === 0) mctx.moveTo(px, py); else mctx.lineTo(px, py);
-      });
-      mctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
-      mctx.lineWidth = 4 * devicePixelRatio;
-      mctx.lineCap = 'round';
-      mctx.stroke();
     }
 
     // Active OSRM route polyline
-    if (state.nav.active && state.nav.coords.length > 1) {
-      mctx.beginPath();
-      state.nav.coords.forEach(([rLon, rLat], idx) => {
-        const px = (lon2tileX(rLon, zInt) - fx) * tilePx;
-        const py = (lat2tileY(rLat, zInt) - fy) * tilePx;
-        if (idx === 0) mctx.moveTo(px, py); else mctx.lineTo(px, py);
+    if (state.routeCoords.length > 1) {
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      state.routeCoords.forEach((pt, i) => {
+        const tp = lonLatToTile(pt.lon, pt.lat, z);
+        const px = (tp.x - centerTile.x) * tileSize;
+        const py = (tp.y - centerTile.y) * tileSize;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
       });
-      mctx.strokeStyle = '#60a5fa';
-      mctx.lineWidth = 6 * devicePixelRatio;
-      mctx.lineCap = 'round';
-      mctx.lineJoin = 'round';
-      mctx.stroke();
+      ctx.stroke();
     }
 
-    // Amenity mini pop-up callouts
-    if (state.poiPinsVisible) {
-      const visiblePois = state.pois.filter(p => state.poiFilter === 'all' || p.kind === state.poiFilter).slice(0, 14);
-      visiblePois.forEach(p => {
-        const px = (lon2tileX(p.lon, zInt) - fx) * tilePx;
-        const py = (lat2tileY(p.lat, zInt) - fy) * tilePx;
-        const tag = p.kind === 'fuel' ? 'GAS' : p.kind === 'charging' ? 'EV' : p.kind === 'cafe' ? '☕' : 'FOOD';
-        const label = `${tag} ${p.name.slice(0, 14)}`;
-        mctx.save();
-        mctx.translate(px, py);
-        mctx.rotate(headingRad);
-        const pad = 5 * devicePixelRatio;
-        mctx.font = `${Math.round(10 * devicePixelRatio)}px system-ui, sans-serif`;
-        const tw = mctx.measureText(label).width;
-        mctx.fillStyle = 'rgba(5, 14, 31, 0.9)';
-        mctx.strokeStyle = 'rgba(142, 197, 255, 0.55)';
-        mctx.lineWidth = 1.2 * devicePixelRatio;
-        mctx.beginPath();
-        mctx.roundRect(-(tw / 2 + pad), -11 * devicePixelRatio, tw + pad * 2, 18 * devicePixelRatio, 6 * devicePixelRatio);
-        mctx.fill();
-        mctx.stroke();
-        mctx.fillStyle = '#eef5ff';
-        mctx.textAlign = 'center';
-        mctx.textBaseline = 'middle';
-        mctx.fillText(label, 0, -2 * devicePixelRatio);
-        mctx.restore();
-      });
+    // Overpass amenity markers
+    for (const poi of state.amenities) {
+      const tp = lonLatToTile(poi.lon, poi.lat, z);
+      const px = (tp.x - centerTile.x) * tileSize;
+      const py = (tp.y - centerTile.y) * tileSize;
+      ctx.fillStyle = poi.type === 'fuel' ? '#f59e0b' : '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    mctx.restore();
+    ctx.restore();
 
-    // Update MAP pill
-    const cachePill = document.getElementById('pill-cache');
-    const hasTiles = state.tileLru.size > 0 && Array.from(state.tileLru.values()).some(t => t && t.ready);
-    const mapLabel = state.cacheStatus !== 'OFFLINE' ? state.cacheStatus : (hasTiles ? 'TILES' : 'RADAR');
-    cachePill.textContent = `MAP: ${mapLabel}`;
-    cachePill.className = (state.cacheStatus === 'LIVE' || hasTiles) ? 'pill ok' : (state.cacheStatus === 'CACHED' ? 'pill stale' : 'pill');
+    drawBk2CoupeMarker(cx, cy);
+    $('map-status').textContent = `${state.lat.toFixed(4)}, ${state.lon.toFixed(4)} · ${state.cacheStatus}`;
 
-    // Draw custom 360-shaded BK2 Genesis Coupe overhead marker
-    drawBk2CoupeMarker(mctx, cx, cy, devicePixelRatio, gpsStale && !state.demoActive);
+    requestAnimationFrame(renderHud);
   }
 
-  setInterval(renderTelemetry, 180);
-  renderTelemetry();
+  requestAnimationFrame(renderHud);
 })();
 </script>
 </body>
